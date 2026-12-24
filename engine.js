@@ -70,15 +70,19 @@ let block=false;
 addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 $('stage').addEventListener('click',e=>{if(block)return;const h=e.target.closest('.hot');if(h)hit(h)});
 addEventListener('keydown',e=>{if($('game').hidden||!$('panel').hidden||!$('over').hidden)return;if(!$('talk').hidden){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('talk').click()}return}if(e.key==='ArrowLeft')turn(-1);if(e.key==='ArrowRight')turn(1);const h=e.target.closest&&e.target.closest('.hot');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hit(h)}});
-const hit=h=>{const o=h.dataset.o;if(sel&&S.items.includes(sel)){const i=sel;sel=null;items();if(R.use(i,o))return;E.talk([['','這兩樣東西好像沒有關係。']]);return}E.snd('tap');last=h;R.touch(o)};
+const hit=h=>{const o=h.dataset.o;if(sel&&S.items.includes(sel)){const i=sel;sel=null;items();if(!R.use(i,o))E.talk(R.nope(i));return}E.snd('tap');last=h;R.touch(o)};
 let last=null;
 /* 鏡頭推近後才打開近景 */
 const zoom=f=>{const s=$('stage');if(!last||calm||!last.isConnected||!$('panel').hidden){f();return}const b=last.getBoundingClientRect(),c=s.getBoundingClientRect();s.style.transformOrigin=(b.left+b.width/2-c.left)+'px '+(b.top+b.height/2-c.top)+'px';s.style.transform='scale(2.1)';setTimeout(f,430)};
 E.redraw=()=>{R.walls.forEach((w,i)=>{const d=$('pano').children[i];d.innerHTML='<svg viewBox="0 0 1000 700">'+w(S)+'</svg>'});place()};
 
 /* ---------- 身上的東西 ---------- */
-const items=()=>{$('items').innerHTML=S.items.map(i=>'<button data-drag="item:'+i+'" class="'+(sel===i?'sel':'')+'" aria-label="'+R.items[i].name+'"><svg viewBox="0 0 60 60">'+R.items[i].svg+'</svg></button>').join('')};
+const items=()=>{$('items').innerHTML=S.items.map(i=>'<button data-drag="item:'+i+'" class="'+(sel===i?'sel':'')+'" aria-label="'+R.items[i].name+'"><svg viewBox="0 0 60 60">'+R.items[i].svg+'</svg></button>').join('');$('bar').classList.toggle('many',S.items.length>6);const h=$('bar').offsetHeight;$('game').style.setProperty('--bar',h+'px');if(h!==barH){barH=h;if(!$('game').hidden)E.look(S.v||0,true)}};
+let barH=0;
 E.give=i=>{if(!S.items.includes(i))S.items.push(i);items();E.save()};
+/* 跳出「獲得物品」，每樣都一樣慎重，不透露有沒有用 */
+let gotCb=null;
+E.got=(i,f)=>{E.give(i);const t=R.items[i];E.snd('win');gotCb=f||null;over('<div class="card"><p>獲得物品</p><div class="thing"><svg viewBox="0 0 60 60">'+t.svg+'</svg></div><h2>'+t.name+'</h2><p>'+t.tip+'</p><button class="go" data-a="take">收進物品欄</button></div>')};
 E.lose=i=>{S.items=S.items.filter(k=>k!==i);if(sel===i)sel=null;items();E.save()};
 E.note=(t,big)=>{S.notes.push([t,big]);$('dot').hidden=false;E.save()};
 const over=h=>{$('oin').innerHTML=h;$('over').hidden=false;$('over').scrollTop=0};E.over=over;
@@ -99,13 +103,17 @@ E.wait=(html,f)=>{let n=10;over('<div class="card">'+html+'<p class="big" id="cd
 
 /* ---------- 近景面板 ---------- */
 E.open=(pz,skin)=>zoom(()=>{PZ=pz;sel=null;items();$('panel').className=skin||'';$('panel').hidden=false;$('panel').scrollTop=0;E.draw()});
-E.draw=m=>{if(!PZ)return;const p=PZ.draw();$('pin').innerHTML='<div class="ph"><span></span><button data-a="book">筆記本</button><button data-a="dog">叫黑狗</button><button data-a="close">退後</button></div><div class="pb"><div class="main">'+p[0]+'</div><div class="side"><p class="msg" id="msg" aria-live="polite">'+(m||'')+'</p>'+(p[1]||'')+'</div></div>';if(PZ.ready)PZ.ready();E.save()};
+E.draw=m=>{if(!PZ)return;const p=PZ.draw();$('pin').innerHTML='<div class="ph"><span></span><button data-a="book">筆記本</button><button data-a="dog">叫黑狗</button>'+(PZ.aid&&S.items.some(i=>i[1]==='_')?'<button data-a="cards">求救卡</button>':'')+'<button data-a="close">退後</button></div><div class="pb"><div class="main">'+p[0]+'</div><div class="side"><p class="msg" id="msg" aria-live="polite">'+(m||'')+'</p>'+(p[1]||'')+'</div></div>';if(PZ.ready)PZ.ready();E.save()};
 E.close=()=>{$('panel').hidden=true;$('pin').innerHTML='';if(PZ&&PZ.leave)PZ.leave();PZ=null;$('stage').style.transform='';};
 E.msg=t=>{const m=$('msg');if(m)m.textContent=t};
 E.shake=(id,t)=>{E.snd('no');const e=$(id);if(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}if(t)E.msg(t)};
 let busy=false;
 E.later=(f,ms)=>{busy=true;setTimeout(()=>{busy=false;f()},ms)};
-const act={hide:hideOver,book,dog:hints,quiet,close:()=>E.close()};
+const cards=t=>over('<div class="card"><h2>要用哪張求救卡？</h2>'+(t?'<p class="msg">'+t+'</p>':'')+S.items.filter(i=>i[1]==='_').map(i=>'<button class="help" data-a="aid:'+i+'"><svg viewBox="0 0 60 60">'+R.items[i].svg+'</svg><span><b>'+R.items[i].name+'</b><br>'+R.items[i].tip.split('。')[0]+'</span></button>').join('')+'<button data-a="hide">先不用</button></div>');
+const aid=i=>{const r=PZ&&PZ.aid&&PZ.aid[i.slice(2)]();if(!r)return cards('這裡現在用不上，卡片先留著。');hideOver();E.lose(i);E.snd('ok');E.msg(R.items[i].name.replace(/ ?的求救卡/,'')+'：「'+(r===1?'這一格我幫你！':r)+'」');const b=document.querySelector('[data-a=cards]');if(b&&!S.items.some(i=>i[1]==='_'))b.remove()};
+/* 收下的東西飛進物品欄 */
+const flyIn=()=>{const s=document.querySelector('.thing svg'),b=$('items').lastElementChild;if(!s||!b||calm)return;const p=s.getBoundingClientRect(),z=b.getBoundingClientRect(),g=s.cloneNode(true);g.classList.add('flyin');Object.assign(g.style,{left:p.left+'px',top:p.top+'px',width:p.width+'px',height:p.height+'px'});document.body.append(g);requestAnimationFrame(()=>requestAnimationFrame(()=>g.style.transform='translate('+(z.left+z.width/2-p.left-p.width/2)+'px,'+(z.top+z.height/2-p.top-p.height/2)+'px) scale(.25)'));setTimeout(()=>g.remove(),520)};
+const act={cards:()=>cards(),aid,take(){flyIn();hideOver();const f=gotCb;gotCb=null;if(f)f()},hide:hideOver,book,dog:hints,quiet,close:()=>E.close()};
 const click=e=>{const b=e.target.closest('[data-a]');if(!b||busy)return;const [k,...a]=b.dataset.a.split(':');if(act[k])act[k](...a);else if(R&&R.act&&R.act[k])R.act[k](...a);else if(PZ&&PZ.act&&PZ.act[k])PZ.act[k](...a)};
 $('panel').addEventListener('click',e=>{const d=e.target.closest('[data-drop]');if(d&&PZ&&PZ.sel&&!busy){const v=PZ.sel;PZ.sel=null;PZ.drop(v,d.dataset.drop);return}click(e)});
 $('over').addEventListener('click',click);
@@ -116,29 +124,30 @@ addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('
 addEventListener('pointermove',e=>{if(!dg)return;if(!dg.g){if(Math.hypot(e.clientX-dg.x,e.clientY-dg.y)<7)return;const r=dg.el.getBoundingClientRect(),g=dg.el.cloneNode(true);g.className+=' ghost';g.style.width=r.width+'px';g.style.height=r.height+'px';document.body.append(g);dg.g=g;dg.el.classList.add('held')}dg.g.style.left=e.clientX+'px';dg.g.style.top=e.clientY+'px'});
 const up=e=>{if(!dg)return;const d=dg;dg=null;if(!d.g){if(e.type==='pointerup')tapDrag(d.v);return}d.g.remove();d.el.classList.remove('held');if(e.type!=='pointerup')return;
  const t=document.elementFromPoint(e.clientX,e.clientY);if(!t)return;
- if(d.v.startsWith('item:')){const i=d.v.slice(5),o=t.closest('[data-drag^="item:"]'),h=t.closest('.hot');if(o&&o.dataset.drag!==d.v)mix(i,o.dataset.drag.slice(5));else if(h){sel=null;last=h;if(!R.use(i,h.dataset.o))E.talk([['','這兩樣東西好像沒有關係。']])}return}
+ if(d.v.startsWith('item:')){const i=d.v.slice(5),o=t.closest('[data-drag^="item:"]'),h=t.closest('.hot');if(o&&o.dataset.drag!==d.v)mix(i,o.dataset.drag.slice(5));else if(h){sel=null;last=h;if(!R.use(i,h.dataset.o))E.talk(R.nope(i))}return}
  const z=t.closest('[data-drop]');if(z&&PZ){E.snd('drop');PZ.drop(d.v,z.dataset.drop)}};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('[data-drag]');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapDrag(el.dataset.drag)}});
 const mix=(a,b)=>{if(!R.mix(a,b))E.talk([['','這兩樣東西裝不起來。']])};
-const tapDrag=v=>{E.snd('tap');if(v.startsWith('item:')){const i=v.slice(5);if(sel&&sel!==i){const a=sel;sel=null;items();mix(a,i);return}sel=sel===i?null:i;items();if(sel)E.talk([['',R.items[i].name+'：'+R.items[i].tip]]);return}if(PZ&&PZ.tap)PZ.tap(v);else if(PZ){PZ.sel=PZ.sel===v?null:v;document.querySelectorAll('[data-drag]').forEach(b=>b.classList.toggle('sel',b.dataset.drag===PZ.sel))}};
+const tapDrag=v=>{E.snd('tap');if(v.startsWith('item:')){const i=v.slice(5);if(sel&&sel!==i){const a=sel;sel=null;items();mix(a,i);return}sel=sel===i?null:i;items();if(sel){if(R.items[i].open){sel=null;items();R.items[i].open()}else E.talk([['',R.items[i].name+'：'+R.items[i].tip]])}return}if(PZ&&PZ.tap)PZ.tap(v);else if(PZ){PZ.sel=PZ.sel===v?null:v;document.querySelectorAll('[data-drag]').forEach(b=>b.classList.toggle('sel',b.dataset.drag===PZ.sel))}};
 
 /* ---------- 共用謎題元件 ---------- */
 E.tiles=(list,gone)=>'<div class="pool">'+[...list].map(c=>'<button class="tile '+(gone&&gone.has(c)?'gone':'')+'" data-drag="'+c+'">'+c+'</button>').join('')+'</div>';
 E.nums=n=>E.tiles(NUM.slice(1,n+1));
 /* 拼字：rows=[{q,a,give:[已給的位置],z:注音,star,sc}]，pool=字卡 */
 E.words=o=>{const P=S.p[o.id]=S.p[o.id]||{f:o.rows.map(()=>[0,0,0,0,0,0]),ok:o.rows.map(()=>0),got:o.rows.map(()=>0),c:0};
- const pool=shuffle(o.pool),n=r=>[...r.a].length,given=(r,j)=>r.give&&r.give.includes(j);
- const pz={draw(){const gone=new Set();o.rows.forEach((r,i)=>[...r.a].forEach((c,j)=>{if(given(r,j))return;if(P.ok[i])gone.add(c);else if(P.f[i][j])gone.add(P.f[i][j])}));
+ let pool=shuffle(o.rows[P.c]&&o.rows[P.c].pool||o.pool);const deal=()=>{few=0;pool=shuffle(o.rows[P.c].pool||o.pool)},n=r=>[...r.a].length,given=(r,j)=>r.give&&r.give.includes(j);
+ let few=0;const pz={aid:{jiang(){const i=P.c,r=o.rows[i];if(P.ok[i])return 0;const j=[...r.a].findIndex((c,k)=>!given(r,k)&&P.f[i][k]!==c);if(j<0)return 0;pz.put([...r.a][j],i,j);return 1},kid(){const r=o.rows[P.c];if(P.ok[P.c]||few)return 0;few=1;P.f[P.c]=P.f[P.c].map(c=>[...r.a].includes(c)?c:0);pool=shuffle(r.a);E.draw();return '多餘的字都拿掉了。'},rich(){const i=P.c,r=o.rows[i];if(P.ok[i])return 0;let n=0;P.f[i]=P.f[i].map((c,k)=>c&&c!==[...r.a][k]?(n++,0):c);if(!n)return 0;E.draw();return '有 '+n+' 個字放錯，幫你擦掉了。'}},
+  draw(){const gone=new Set();o.rows.forEach((r,i)=>[...r.a].forEach((c,j)=>{if(given(r,j)||(r.pool&&i!==P.c))return;if(P.ok[i])gone.add(c);else if(P.f[i][j])gone.add(P.f[i][j])}));
    const all=P.ok.every(v=>v);
-   return ['<p class="lead">'+o.lead+'</p>'+o.rows.map((r,i)=>'<div class="row '+(!P.ok[i]&&P.c===i?'cur':'')+'" id="r'+i+'">'+(r.sc?'<div class="sc">'+nm(r.sc)+'</div>':'')+(r.q?'<div class="q">'+r.q+'</div>':'')+'<div class="sl">'+[...r.a].map((c,j)=>{const ok=P.ok[i],g=given(r,j),v=ok||g?c:P.f[i][j]||'',st=r.star===j;return '<div>'+(r.z?'<small>'+r.z[j]+'</small>':'')+'<button class="s '+(ok?'ok '+(st&&(!o.pick||P.got[i])?'star':''):g?'fix':(v?'f':'')+(st&&r.z?' star':''))+'" '+(ok&&o.pick?'data-a="pick:'+i+':'+j+'"':ok||g?'':'data-drop="'+i+':'+j+'" data-a="rm:'+i+':'+j+'"')+'>'+v+'</button></div>'}).join('')+(r.end?'<span style="font-size:20px">'+r.end+'</span>':'')+'</div>'+(o.pick&&!P.got[i]?'<span class="tip">'+(P.ok[i]?'圈出第 '+(r.star+1)+' 個字':'')+'</span>':'')+'</div>').join(''),all?(o.pick?'<p class="lead" style="text-align:center">點一下，圈出指定的字</p>':''):E.tiles(pool,gone)]},
+   return ['<p class="lead">'+o.lead+'</p>'+o.rows.map((r,i)=>'<div class="row '+(!P.ok[i]&&P.c===i?'cur':'')+'" id="r'+i+'"'+(P.ok[i]?'':' data-a="row:'+i+'"')+'>'+(r.sc?'<div class="sc">'+nm(r.sc)+'</div>':'')+(r.q?'<div class="q">'+r.q+'</div>':'')+'<div class="sl">'+[...r.a].map((c,j)=>{const ok=P.ok[i],g=given(r,j),v=ok||g?c:P.f[i][j]||'',st=r.star===j;return '<div>'+(r.z?'<small>'+r.z[j]+'</small>':'')+'<button class="s '+(ok?'ok '+(st&&(!o.pick||P.got[i])?'star':''):g?'fix':(v?'f':'')+(st&&r.z?' star':''))+'" '+(ok&&o.pick?'data-a="pick:'+i+':'+j+'"':ok||g?'':'data-drop="'+i+':'+j+'" data-a="rm:'+i+':'+j+'"')+'>'+v+'</button></div>'}).join('')+(r.end?'<span style="font-size:20px">'+r.end+'</span>':'')+'</div>'+(o.pick&&!P.got[i]?'<span class="tip">'+(P.ok[i]?'圈出第 '+(r.star+1)+' 個字':'')+'</span>':'')+'</div>').join(''),all?(o.pick?'<p class="lead" style="text-align:center">點一下，圈出指定的字</p>':''):E.tiles(pool,gone)]},
   tap(v){const i=P.c,r=o.rows[i];if(P.ok[i])return;for(let j=0;j<n(r);j++)if(!given(r,j)&&!P.f[i][j])return pz.put(v,i,j)},
-  drop(v,t){const [i,j]=t.split(':').map(Number);pz.put(v,i,j)},
+  drop(v,t){const [i,j]=t.split(':').map(Number);if(o.rows[i].pool&&i!==P.c){pz.act.row(i);return}pz.put(v,i,j)},
   put(v,i,j){const r=o.rows[i];if(P.ok[i])return;P.c=i;P.f[i][j]=v;const full=[...r.a].every((c,k)=>given(r,k)||P.f[i][k]);
    if(!full){E.draw();return}
-   if([...r.a].every((c,k)=>given(r,k)||P.f[i][k]===c)){P.ok[i]=1;const k=P.ok.findIndex(z=>!z);if(k>=0)P.c=k;E.snd('ok');E.draw(r.win||'拼對了！');if(k<0&&!o.pick)E.later(o.win,900)}
+   if([...r.a].every((c,k)=>given(r,k)||P.f[i][k]===c)){P.ok[i]=1;const k=P.ok.findIndex(z=>!z);if(k>=0){P.c=k;deal()}E.snd('ok');E.draw(r.win||(k>=0?'拼對了！字卡全部換了一批。':'全部拼對了！'));if(k<0&&!o.pick)E.later(o.win,900)}
    else{E.draw();E.shake('r'+i,'這句不太對，再想想。');E.later(()=>{P.f[i]=P.f[i].map((c,k)=>c===[...r.a][k]?c:0);if(PZ===pz)E.draw('放對的字留著，其他的再想想。')},700)}},
-  act:{rm(i,j){P.c=+i;P.f[i][j]=0;E.draw()},pick(i,j){if(P.got[i])return;if(+j===o.rows[i].star){P.got[i]=1;E.snd('chalk');E.draw();if(P.got.every(v=>v))E.later(o.win,800)}else E.shake('r'+i,'要圈的是第 '+(o.rows[i].star+1)+' 個字。')}}};
+  act:{row(i){if(P.c===+i)return;P.c=+i;deal();E.snd('page');E.draw(o.rows[i].pool?'換一題，字卡也換了。':'')},rm(i,j){if(P.c!==+i)return pz.act.row(i);P.f[i][j]=0;E.draw()},pick(i,j){if(P.got[i])return;if(+j===o.rows[i].star){P.got[i]=1;E.snd('chalk');E.draw();if(P.got.every(v=>v))E.later(o.win,800)}else E.shake('r'+i,'要圈的是第 '+(o.rows[i].star+1)+' 個字。')}}};
  return pz};
 /* 轉盤鎖：手指上下撥 */
 E.wheels=d=>'<div class="wheels" id="wheels">'+d.map((v,i)=>'<button class="wheel" data-w="'+i+'" aria-label="第 '+(i+1)+' 個轉盤，目前 '+v+'">'+wh(v)+'</button>').join('')+'</div>';

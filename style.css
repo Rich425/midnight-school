@@ -42,13 +42,13 @@ button:focus-visible,.hot:focus-visible,#hall:focus-visible{outline:3px solid va
 .motes circle{animation:float 6s infinite ease-in-out}
 .tail{animation:wag 1.4s infinite}
 .humming{animation:hum .16s infinite}
-.turn{position:absolute;bottom:calc(104px + env(safe-area-inset-bottom));width:60px;height:60px;padding:0;background:#06141b99;border-radius:12px}
+.turn{position:absolute;bottom:calc(var(--bar,90px) + 12px);width:60px;height:60px;padding:0;background:#06141b99;border-radius:12px}
 .turn svg{width:30px;fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round}
 #tl{left:8px}#tr{right:8px}
 #top{position:absolute;top:max(8px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
 #top button{pointer-events:auto;background:#06141b99;font-size:15px}
 #bar{display:flex;gap:8px;align-items:center;background:linear-gradient(#6b3f22,#4b2a16);padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:4px solid #8f5a34}
-#items{flex:1;display:flex;gap:8px;min-height:64px;align-items:center}
+#items{flex:1;display:flex;flex-wrap:wrap;gap:8px;min-height:64px;align-items:center}
 #items button{width:62px;height:62px;padding:4px;background:#2c180c;border-radius:12px;touch-action:none;animation:pop .4s}
 #items button.sel{outline:3px solid var(--gold)}
 #items svg{width:100%;height:100%;pointer-events:none}
@@ -192,7 +192,7 @@ button:focus-visible,.hot:focus-visible,#hall:focus-visible{outline:3px solid va
 @keyframes lick{0%,100%{transform:translateY(0) scaleY(.25)}50%{transform:translateY(-34px) scaleY(1.3)}}
 @keyframes smear{from{opacity:0;clip-path:inset(100% 0 0 0)}to{opacity:.38;clip-path:inset(0)}}
 @keyframes peek{0%,100%{transform:translateY(105%)}20%,80%{transform:none}35%,55%{transform:rotate(-7deg)}45%,65%{transform:rotate(7deg)}}
-@keyframes hop{0%,100%{transform:translate(0,0)}25%{transform:translate(var(--a),-90px) rotate(-12deg)}50%{transform:translate(var(--b),0)}75%{transform:translate(var(--c),-70px) rotate(12deg)}}
+
 #fx .eyes{width:180px;animation:eyes 2.4s both}
 #fx .leap{width:min(60vw,46vh);animation:pounce .28s cubic-bezier(.7,0,1,.6) both}
 #fx .cute{width:min(70vw,58vh);animation:settle .35s both}
@@ -200,9 +200,6 @@ button:focus-visible,.hot:focus-visible,#hall:focus-visible{outline:3px solid va
 #fx .wet{position:absolute;inset:8% 12%;animation:smear .7s 1.1s both}
 #fx p{position:absolute;bottom:12%;left:0;right:0;margin:0;text-align:center;font:700 clamp(22px,4.5vw,32px)/1.5 var(--kai);padding:0 16px;text-shadow:0 2px 6px #000}
 #fx .peek{position:absolute;bottom:0;width:min(60vw,46vh);transform-origin:50% 100%;animation:peek 2.2s both}
-.frog{position:absolute;width:84px;height:84px;padding:0;background:none;animation:hop 1.6s infinite ease-in-out;touch-action:none}
-.frog svg{width:100%;pointer-events:none}
-.frog.hit{animation:none;transform:scale(1.2,.15);opacity:0;transition:.2s}
 /* 講義 */
 .bk{position:relative;width:min(100%,360px,58vh);aspect-ratio:3/4;margin:auto;perspective:1400px;touch-action:none}
 .pg{position:absolute;inset:0;background:#fbf7ea;color:#22201a;border-radius:4px 10px 10px 4px;transform-origin:0 50%;transition:transform .55s;backface-visibility:hidden;overflow:hidden;box-shadow:0 4px 14px #0008}
@@ -216,3 +213,27 @@ button:focus-visible,.hot:focus-visible,#hall:focus-visible{outline:3px solid va
 .photo .who{background:linear-gradient(#20479a,#3f77c9);padding:14px 10px 0}
 .photo b{display:block;font:700 26px/1.5 var(--kai)}
 @media (max-width:600px){.slots>button.e{min-height:46px}.slots{gap:6px}.strip{padding:5px 10px;font-size:15px;line-height:1.35}.strip b{width:40px;height:40px;font-size:23px}.set{padding:10px;grid-template-columns:minmax(0,1fr) 96px}.knob{width:92px;height:92px}}
+/* 獲得物品 */
+.thing{width:190px;height:190px;margin:auto;border-radius:50%;background:radial-gradient(#ffdf7a55,#ffdf7a00 70%);animation:pop .5s}.thing svg{width:100%;height:100%}
+.scrap{background:var(--paper);color:#22201a;padding:26px 22px;transform:rotate(-2deg);font:700 27px/1.6 var(--kai);clip-path:polygon(0 4%,12% 0,30% 3%,55% 0,78% 4%,100% 1%,98% 40%,100% 97%,72% 100%,48% 96%,20% 100%,2% 95%,1% 50%)}
+@media (max-width:600px){#items{gap:6px;min-height:52px}#items button{width:46px;height:46px;min-height:0;border-radius:9px;padding:2px}#book,#dog{padding:6px 9px}}
+/* 飛進物品欄、求救卡 */
+.flyin{position:fixed;z-index:60;pointer-events:none;transition:transform .45s ease-in}
+.help{display:flex;align-items:center;gap:12px;text-align:left;width:100%}.help svg{width:58px;height:58px;flex:none}
+/* 三隻青蛙開會 */
+.meet3{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:min(92vw,560px);justify-items:center;padding-top:110px}
+.biglock{grid-column:1/-1;width:100%;margin-top:-26px;grid-row:2;z-index:-1}
+.frog{position:relative;width:min(26vw,140px);padding:0;background:none;touch-action:none;transition:transform .3s,opacity .3s;animation:sit 2.4s infinite ease-in-out}
+.frog:nth-child(2){animation-delay:-.8s}.frog:nth-child(3){animation-delay:-1.6s}.frog svg{width:100%;pointer-events:none;display:block}
+.frog i{position:absolute;bottom:100%;left:50%;transform:translateX(-50%) scale(0);width:max-content;max-width:min(44vw,210px);background:#fffbe9;color:#22201a;font:700 20px/1.4 var(--kai);font-style:normal;padding:8px 14px;border-radius:14px;transition:transform .15s;z-index:2}
+.frog:nth-child(1) i{left:0;transform-origin:20% 100%;transform:scale(0)}.frog:nth-child(3) i{left:auto;right:0;transform-origin:80% 100%;transform:scale(0)}
+.frog.on i{transform:translateX(-50%) scale(1)}.frog.on:nth-child(1) i,.frog.on:nth-child(3) i{transform:scale(1)}
+.frog.dodge{animation:dodge .55s}.frog.hit{transform:scale(1.2,.12);opacity:.2;animation:none}.frog.flee{transform:translateY(-70vh);opacity:0;animation:none;transition:.6s}
+@keyframes sit{50%{transform:translateY(-6px)}}@keyframes dodge{40%{transform:translate(var(--d),-70px) rotate(12deg)}}
+.slip{display:inline-block;margin-top:10px;background:var(--paper);color:#22201a;padding:12px 20px;font-size:20px;text-shadow:none;text-align:left}
+/* 投籃 */
+#fx.gym{background:radial-gradient(circle at 50% 20%,#2f7a7c,#0b2229)}.hoop{position:absolute;top:12%;left:50%;width:min(24vw,130px);transform:translateX(-50%)}
+.shot{position:absolute;left:50%;top:78%;width:92px;transform:translate(-50%,-50%);pointer-events:none}#fx.gym p{bottom:auto;top:46%;pointer-events:none}
+@media (max-width:600px){#bar.many{display:grid;grid-template-columns:1fr auto;gap:6px 8px}#bar.many #items{grid-row:1/3}#bar.many #book,#bar.many #dog{display:flex;flex-direction:row;align-items:center;gap:6px;padding:4px 10px;min-height:44px}}
+#fx.pond{background:#06141be0}#fx.pond.done .meet3{opacity:.25}#fx.pond.done p{bottom:auto;top:34%}.slip s{color:#8a7a5c}
+@media (max-width:600px){.ph{gap:6px}.ph button{padding:6px 10px;white-space:nowrap}}
