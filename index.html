@@ -27,6 +27,7 @@
   <button class="turn" id="tl" aria-label="向左轉"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
   <button class="turn" id="tr" aria-label="向右轉"><svg viewBox="0 0 24 24"><path d="M9 4L17 12L9 20"/></svg></button>
   <div id="top"><button id="exit">離開</button><button id="snd"></button></div>
+  <div id="itip" hidden><span id="itip-text"></span><button id="itip-x" aria-label="取消選取">✕</button></div>
   <div id="bar">
     <div id="items" aria-label="身上的東西"></div>
     <button id="book"><svg viewBox="0 0 32 32"><path d="M7 4H25V28H7Z" fill="#c9583d"/><path d="M11 4H25V28H11Z" fill="#f4ead0"/><path d="M14 11H22M14 16H22M14 21H19" stroke="#6b5232" stroke-width="2"/></svg>筆記本<i id="dot" hidden></i></button>
@@ -36,7 +37,7 @@
 
 <section id="panel" role="dialog" aria-modal="true" hidden><div id="pin"></div></section>
 <section id="over" role="dialog" aria-modal="true" hidden><div id="oin"></div></section>
-<div id="talk" hidden><div id="tbox"><span id="tface"></span><p><b id="tname"></b><span id="ttext" aria-live="polite"></span></p><i>▼</i></div><button id="tskip">跳過</button></div>
+<div id="talk" hidden><div id="twrap"><button id="tskip">跳過</button><div id="tbox"><span id="tface"></span><p><b id="tname"></b><span id="ttext" aria-live="polite"></span></p><i>▼</i></div></div></div>
 <div id="black" hidden><p id="btext" aria-live="polite"></p><i>點一下繼續</i></div>
 <div id="fx" hidden></div>
 <div id="lids" hidden><div></div><div></div></div>
