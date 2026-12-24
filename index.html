@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>午夜校園</title>
-<meta name="claude:search" content="點選式密室逃脫遊戲：玩家從夜晚的學校走廊選一扇教室門進去，在黑暗的教室裡轉身、靠近、拖曳字卡、撥動密碼鎖、用手電筒照牆，靠國文謎題逃出教室。月光、黑板與黑狗的夜間插畫風格。Escape room, point-and-click puzzle game in Traditional Chinese.">
+<meta name="claude:search" content="點選式密室逃脫遊戲（國文教室、校刊社）：玩家從夜晚的學校走廊選一扇教室門進去，在黑暗的教室裡轉身、靠近、拖曳字卡、撥動密碼鎖、用手電筒照牆，靠國文謎題逃出教室。月光、黑板與黑狗的夜間插畫風格。Escape room, point-and-click puzzle game in Traditional Chinese.">
 <meta name="theme-color" content="#06141b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="午夜校園">
@@ -27,6 +27,7 @@
   <button class="turn" id="tl" aria-label="向左轉"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
   <button class="turn" id="tr" aria-label="向右轉"><svg viewBox="0 0 24 24"><path d="M9 4L17 12L9 20"/></svg></button>
   <div id="top"><button id="exit">離開</button><button id="snd"></button></div>
+  <div id="goal" aria-live="polite" hidden></div>
   <div id="itip" hidden><span id="itip-text"></span><button id="itip-x" aria-label="取消選取">✕</button></div>
   <div id="bar">
     <div id="items" aria-label="身上的東西"></div>
@@ -44,6 +45,7 @@
 
 <script src="engine.js"></script>
 <script src="rooms/midnight.js"></script>
+<script src="rooms/news.js"></script>
 <script src="rooms/list.js"></script>
 </body>
 </html>
