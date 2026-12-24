@@ -122,9 +122,9 @@ const quiet=()=>{let n=10;const h=R.hints(S);over('<div class="card"><p class="b
 E.wait=(html,f)=>{let n=10;over('<div class="card">'+html+'<p class="big" id="cd">10</p></div>');clearInterval(timer);timer=setInterval(()=>{n--;$('cd').textContent=n;if(!n){hideOver();if(f)f()}},1000)};
 
 /* ---------- 近景面板 ---------- */
-E.open=(pz,skin)=>zoom(()=>{if(!$('talk').hidden||!$('black').hidden)return;PZ=pz;sel=null;items();$('panel').className=skin||'';$('panel').hidden=false;E.draw();$('panel').scrollTop=0;requestAnimationFrame(()=>{$('panel').scrollTop=0})});
-E.draw=m=>{if(!PZ)return;const p=PZ.draw();$('pin').innerHTML='<div class="ph"><span></span><button data-a="book">筆記本</button><button data-a="dog">叫黑狗</button>'+(PZ.aid&&S.items.some(i=>i[1]==='_')?'<button data-a="cards">求救卡</button>':'')+'<button data-a="close">退後</button></div><div class="pb"><div class="main">'+p[0]+'</div><div class="side"><p class="msg" id="msg" aria-live="polite">'+(m||'')+'</p>'+(p[1]||'')+'</div></div>';if(PZ.ready)PZ.ready();E.save()};
-E.close=()=>{$('panel').hidden=true;$('pin').innerHTML='';if(PZ&&PZ.leave)PZ.leave();PZ=null;$('stage').style.transform='';};
+E.open=(pz,skin)=>zoom(()=>{if(!$('talk').hidden||!$('black').hidden)return;clearDrag();PZ=pz;sel=null;items();$('panel').className=skin||'';$('panel').hidden=false;E.draw();$('panel').scrollTop=0;requestAnimationFrame(()=>{$('panel').scrollTop=0})});
+E.draw=m=>{if(!PZ)return;clearDrag();const p=PZ.draw();$('pin').innerHTML='<div class="ph"><span></span><button data-a="book">筆記本</button><button data-a="dog">叫黑狗</button>'+(PZ.aid&&S.items.some(i=>i[1]==='_')?'<button data-a="cards">求救卡</button>':'')+'<button data-a="close">退後</button></div><div class="pb"><div class="main">'+p[0]+'</div><div class="side"><p class="msg" id="msg" aria-live="polite">'+(m||'')+'</p>'+(p[1]||'')+'</div></div>';if(PZ.ready)PZ.ready();E.save()};
+E.close=()=>{clearDrag();$('panel').hidden=true;$('pin').innerHTML='';if(PZ&&PZ.leave)PZ.leave();PZ=null;$('stage').style.transform='';};
 E.msg=t=>{const m=$('msg');if(m)m.textContent=t};
 E.shake=(id,t)=>{E.snd('no');const e=$(id);if(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}if(t)E.msg(t)};
 let busy=false;
@@ -140,13 +140,14 @@ $('over').addEventListener('click',click);
 
 /* ---------- 拖曳：字卡、碎紙、道具共用 ---------- */
 let dg=null;
-addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('[data-drag]');if(!el||busy)return;dg={el,v:el.dataset.drag,x:e.clientX,y:e.clientY,g:null}});
-addEventListener('pointermove',e=>{if(!dg)return;if(!dg.g){if(Math.hypot(e.clientX-dg.x,e.clientY-dg.y)<7)return;const r=dg.el.getBoundingClientRect(),g=dg.el.cloneNode(true);g.className+=' ghost';g.style.width=r.width+'px';g.style.height=r.height+'px';document.body.append(g);dg.g=g;dg.el.classList.add('held')}dg.g.style.left=e.clientX+'px';dg.g.style.top=e.clientY+'px'});
-const up=e=>{if(!dg)return;const d=dg;dg=null;if(!d.g){if(e.type==='pointerup')tapDrag(d.v);return}d.g.remove();d.el.classList.remove('held');if(e.type!=='pointerup')return;
+const clearDrag=()=>{if(dg){if(dg.g)dg.g.remove();if(dg.el)dg.el.classList.remove('held');dg=null}document.querySelectorAll('.ghost').forEach(g=>g.remove())};
+addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('[data-drag]');if(!el||busy||dg)return;document.querySelectorAll('.ghost').forEach(g=>g.remove());dg={id:e.pointerId,el,v:el.dataset.drag,x:e.clientX,y:e.clientY,g:null}});
+addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.id)return;if(!dg.g){if(Math.hypot(e.clientX-dg.x,e.clientY-dg.y)<7)return;const r=dg.el.getBoundingClientRect(),g=dg.el.cloneNode(true);g.className+=' ghost';g.style.width=r.width+'px';g.style.height=r.height+'px';document.body.append(g);dg.g=g;dg.el.classList.add('held')}dg.g.style.left=e.clientX+'px';dg.g.style.top=e.clientY+'px'});
+const up=e=>{if(!dg||e.pointerId!==dg.id)return;const d=dg;clearDrag();if(!d.g){if(e.type==='pointerup')tapDrag(d.v);return}if(e.type!=='pointerup')return;
  const t=document.elementFromPoint(e.clientX,e.clientY);if(!t)return;
  if(d.v.startsWith('item:')){const i=d.v.slice(5),o=t.closest('[data-drag^="item:"]'),h=t.closest('.hot');if(o&&o.dataset.drag!==d.v)mix(i,o.dataset.drag.slice(5));else if(h){sel=null;last=h;if(!R.use(i,h.dataset.o))E.talk(R.nope(i))}return}
  const z=t.closest('[data-drop]');if(z&&PZ){E.snd('drop');PZ.drop(d.v,z.dataset.drop)}};
-addEventListener('pointerup',up);addEventListener('pointercancel',up);
+addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('blur',clearDrag);
 addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('[data-drag]');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapDrag(el.dataset.drag)}});
 const mix=(a,b)=>{if(!R.mix(a,b))E.talk([['','這兩樣東西裝不起來。']])};
 const tapDrag=v=>{E.snd('tap');if(v.startsWith('item:')){const i=v.slice(5);if(sel&&sel!==i){const a=sel;sel=null;items();mix(a,i);return}sel=sel===i?null:i;if(sel&&R.items[i].open){sel=null;items();R.items[i].open();return}items();return}if(PZ&&PZ.tap)PZ.tap(v);else if(PZ){PZ.sel=PZ.sel===v?null:v;document.querySelectorAll('[data-drag]').forEach(b=>b.classList.toggle('sel',b.dataset.drag===PZ.sel))}};
@@ -191,7 +192,7 @@ E.pull=o=>({draw:()=>['<div class="pull"><svg viewBox="0 0 400 300">'+o.svg+'</s
 setInterval(()=>{if(R&&!$('game').hidden&&!document.hidden&&!S.done){S.sec++;if(S.sec%10===0)E.save();if(S.sec%60===0&&R.minute)R.minute()}},1000);
 E.enter=(id,s)=>{R=E.rooms[id];S=s||fresh();$('menu').hidden=true;$('teach').hidden=true;$('game').hidden=false;$('dot').hidden=true;sel=null;E.close();hideOver();
  $('pano').innerHTML=R.walls.map(()=>'<div class="wall"></div>').join('');E.redraw();items();E.look(S.v||0,true);if(s&&s.f.in)R.resume();else R.start()};
-E.leave=()=>{E.save();E.close();hideOver();$('talk').hidden=$('black').hidden=$('lids').hidden=true;E.fx('');cb=null;clearInterval(tt);$('game').hidden=true;$('menu').hidden=false;R=null;E.menu()};
+E.leave=()=>{clearDrag();E.save();E.close();hideOver();$('talk').hidden=$('black').hidden=$('lids').hidden=true;E.fx('');cb=null;clearInterval(tt);$('game').hidden=true;$('menu').hidden=false;R=null;E.menu()};
 $('exit').onclick=()=>over('<div class="card"><h2>先離開教室？</h2><p>進度會留在這台裝置上，下次可以接著玩。</p><button class="go" data-a="leave">回到走廊</button><button data-a="hide">繼續玩</button></div>');
 act.leave=()=>E.leave();
 E.win=()=>{const w=get('won')||{};w[R.id]=1;put('won',w);S.done=1;E.save()};
