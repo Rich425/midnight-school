@@ -8,6 +8,7 @@
 - `style.css`：外觀
 - `engine.js`：遊戲引擎（對話、轉身、拖曳、筆記本、黑狗提示、存檔）
 - `rooms/midnight.js`：《午夜的國文教室》的故事、畫面和謎題；角色名字在檔案最上面的 `names`
+- `assets/`：三位老師的 Q 版圖
 - `rooms/list.js`：走廊上有哪些教室
 - `manifest.webmanifest`、`sw.js`、`icon-*.png`：讓遊戲可以加到主畫面
 
