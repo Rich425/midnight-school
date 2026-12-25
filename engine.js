@@ -97,7 +97,7 @@ E.redraw=()=>{R.walls.forEach((w,i)=>{const d=$('pano').children[i];d.innerHTML=
 const pairOf=i=>i==='torch'&&S.items.includes('battery')?'battery':i==='battery'&&S.items.includes('torch')?'torch':null;
 const showTip=()=>{const t=$('itip');if(!t)return;if(!sel||!R||!R.items[sel]){t.hidden=true;return}const it=R.items[sel],p=pairOf(sel);$('itip-text').innerHTML='<b>'+it.name+'</b>：'+it.tip+(p?'　<span style="color:var(--gold)">（點發光的道具即可組合）</span>':'');t.hidden=false};
 if($('itip-x'))$('itip-x').onclick=()=>{sel=null;items();E.snd('tap')};
-const items=()=>{const pr=sel?pairOf(sel):null;$('items').innerHTML=S.items.map(i=>'<button data-drag="item:'+i+'" class="'+(sel===i?'sel':pr===i?'pair':'')+'" aria-label="'+R.items[i].name+'"><svg viewBox="0 0 60 60">'+R.items[i].svg+'</svg></button>').join('');$('bar').classList.toggle('many',S.items.length>6);const h=$('bar').offsetHeight;$('game').style.setProperty('--bar',h+'px');showTip();if(h!==barH){barH=h;if(!$('game').hidden)E.look(S.v||0,true)}};
+const items=()=>{const pr=sel?pairOf(sel):null;$('items').innerHTML=S.items.map(i=>'<button data-drag="item:'+i+'" class="'+(sel===i?'sel':pr===i?'pair':'')+'" aria-label="'+R.items[i].name+'"><svg viewBox="0 0 60 60">'+R.items[i].svg+'</svg></button>').join('');$('bar').classList.toggle('many',S.items.length>6);const syncH=()=>{const h=$('bar').offsetHeight;$('game').style.setProperty('--bar',h+'px');if(h!==barH){barH=h;if(!$('game').hidden)E.look(S.v||0,true)}};syncH();requestAnimationFrame(syncH);showTip()};
 let barH=0;
 E.give=i=>{if(!S.items.includes(i))S.items.push(i);items();E.save()};
 /* 跳出「獲得物品」，每樣都一樣慎重，不透露有沒有用 */

@@ -177,10 +177,10 @@ const SHOT=[
  {w:'萱',a:'。',bg:'#cfe0ea',cap:'小萱是值日生，正在登記簿上寫紀錄。',no:{'！':'小萱在登記簿上大喊，紙都破了。','？':'小萱問登記簿，登記簿沒有回答。','……':'小萱寫到一半，睡著了。'}},
  {w:'謙',a:'！',bg:'#f6d79a',cap:'謙謙看到主任提著一大袋點心，跳了起來。',no:{'。':'謙謙面無表情，好像在唸公車站名。','？':'點心都到眼前了，謙謙還在懷疑。','……':'謙謙的聲音越來越小，點心被別人領走了。'}},
  {w:'霖',a:'？',bg:'#d8d3e8',cap:'霖霖聽到腳步聲，轉頭問旁邊的人。',no:{'。':'沒有人發現霖霖在問問題，所以沒有人回答。','！':'霖霖一喊，隔壁教室全部站了起來。','……':'旁邊的人等了三分鐘，還是不知道霖霖想問什麼。'}},
- {w:'樂',a:'……',bg:'#f2c8b0',cap:'阿樂正在偷吃餅乾，話說到一半，發現主任就在後面。',no:{'。':'阿樂太冷靜了，可是嘴角都是餅乾屑。','！':'阿樂一喊，餅乾全部噴了出來。','？':'阿樂問得很大聲。後面的主任說：「對，我來了。」'}}];
+ {w:'樂',a:'……',bg:'#f2c8b0',cap:'阿樂正在偷吃餅乾，剛開口就發現主任就在後面，話嚇得卡在嘴邊說不下去。',no:{'。':'阿樂太冷靜了，可是嘴角都是餅乾屑。','！':'阿樂一喊，餅乾全部噴了出來。','？':'阿樂問得很大聲。後面的主任說：「對，我來了。」'}}];
 const pPhoto=()=>{const P=E.S.p.shot=E.S.p.shot||{v:['','','',''],ok:[0,0,0,0],n:0};
- const pz={aid:{jiang(){const i=P.ok.findIndex(v=>!v);if(i<0)return 0;pz.drop(SHOT[i].a,i);return 1},kid:()=>'先看照片裡的人在做什麼：寫、跳、問，還是話說到一半？',rich:()=>0},
-  draw:()=>['<p class="lead">四張照片，說的都是同一句話。標點不一樣，表情和聲音就不一樣。</p><div class="shots">'+SHOT.map((s,i)=>'<div class="pho '+(P.ok[i]?'fin':'')+'" id="ph'+i+'" '+(P.ok[i]?'':'data-drop="'+i+'"')+'><svg viewBox="0 0 160 112"><rect width="160" height="112" fill="'+s.bg+'"/>'+kid(s.w,34,4,.9,FC[P.v[i]]||'calm')+(P.v[i]?'':'<rect width="160" height="112" fill="#3d2a3a" opacity=".45"/>')+'</svg><p>'+s.cap+'</p><strong>「姜主任來了<em>'+(P.v[i]||'□')+'</em>」</strong></div>').join('')+'</div>',talkbox('四個人輪流，用照片裡的語氣唸唸看。')+'<div class="pool mk">'+MK.filter(m=>!SHOT.some((s,i)=>P.ok[i]&&s.a===m)).map(m=>'<button class="tile" data-drag="'+m+'">'+m+'</button>').join('')+'</div>'],
+ const pz={aid:{jiang(){const i=P.ok.findIndex(v=>!v);if(i<0)return 0;pz.drop(SHOT[i].a,i);return 1},kid:()=>'先看照片裡的人在做什麼：寫、跳、問，還是話說到一半卡住了？',rich:()=>0},
+  draw:()=>['<p class="lead">四張照片，說的都是同一句話。標點不一樣，表情和聲音就不一樣。</p><div class="shots">'+SHOT.map((s,i)=>'<div class="pho '+(P.ok[i]?'fin':'')+'" id="ph'+i+'" '+(P.ok[i]?'':'data-drop="'+i+'"')+'><svg viewBox="0 0 160 112"><rect width="160" height="112" fill="'+s.bg+'"/>'+kid(s.w,34,4,.9,FC[P.v[i]]||'calm')+(i===3?'<circle cx="112" cy="86" r="11" fill="#d99a55" stroke="#8f5a34" stroke-width="2"/><circle cx="109" cy="83" r="1.8" fill="#5a2f17"/><circle cx="115" cy="88" r="1.8" fill="#5a2f17"/><circle cx="96" cy="70" r="2" fill="#d99a55"/><circle cx="100" cy="75" r="1.6" fill="#d99a55"/>':'')+(P.v[i]?'':'<rect width="160" height="112" fill="#3d2a3a" opacity=".45"/>')+'</svg><p>'+s.cap+'</p><strong>「姜主任來了<em>'+(P.v[i]||'□')+'</em>」</strong></div>').join('')+'</div>',talkbox('四個人輪流，用照片裡的語氣唸唸看。')+'<p class="tip" style="margin:0;text-align:center">點一下標點，再點照片（或直接拖過去）。</p><div class="pool mk">'+MK.filter(m=>!SHOT.some((s,i)=>P.ok[i]&&s.a===m)).map(m=>'<button class="tile" data-drag="'+m+'">'+m+'</button>').join('')+'</div>'],
   drop(v,i){i=+i;const s=SHOT[i];if(P.ok[i]||!MK.includes(v))return;P.v[i]=v;E.speak('姜主任來了'+v);
    if(v===s.a){P.ok[i]=1;P.n=0;E.snd('ok');E.draw('就是這個表情！');if(P.ok.every(x=>x))E.later(()=>step(3,['四張照片的標點','。　！　？　……'],[['','照片裡的四個人，一起從相框裡遞出稿子。'],['謙','（紙上寫著）報紙快印了，麻煩幫我們排進去。']],()=>E.got('drafts',()=>E.talk([['甲','四篇稿子，一張報紙……塞得下嗎？'],['乙','桌上有一塊格子板，算一算就知道。']]))),1300)}
    else{P.n++;E.snd('no');E.draw(s.no[v]+(P.n>3?'　想想看：這個人正在做什麼？':''))}}};return pz};
@@ -207,10 +207,10 @@ const pBoard=()=>{const P=E.S.p.lay=E.S.p.lay||{num:[0,0,0,0],c:0,at:[0,0,0,0],r
   ready(){const v=$('lay');if(!v)return;P.miss=P.miss0?P.miss:0;P.miss0=1;let d=null;const pt=e=>{const r=v.getBoundingClientRect(),s=Math.min(r.width/400,r.height/440);return [(e.clientX-r.left-(r.width-400*s)/2)/s,(e.clientY-r.top-(r.height-440*s)/2)/s]};
    v.onpointerdown=e=>{const g=e.target.closest('[data-p]');if(!g||d)return;const i=+g.dataset.p;if(P.lock&&i===0)return E.msg('頭版：「我站好了，不要推我。」');const [x,y]=pt(e),a=P.at[i],q=a?[X+a[0]*U,Y+a[1]*U,1]:tray(i),k=q[2],ox=q[0],oy=q[1];d={i,g,x,y,dx:(x-ox)/k,dy:(y-oy)/k,m:0,id:e.pointerId};v.append(g);try{v.setPointerCapture(e.pointerId)}catch(z){}};
    v.onpointermove=e=>{if(!d||e.pointerId!==d.id)return;const [x,y]=pt(e);if(!d.m&&Math.hypot(x-d.x,y-d.y)<7)return;d.m=1;d.px=x-d.dx;d.py=y-d.dy;d.g.setAttribute('transform','translate('+d.px+' '+d.py+')')};
-   v.onpointerup=e=>{if(!d)return;const i=d.i,o=d;d=null;let t='';
+   v.onpointerup=e=>{if(!d||e.pointerId!==d.id)return;const i=d.i,o=d;d=null;let t='';
     if(!o.m){const r=(P.r[i]+1)%4,a=P.at[i];P.r[i]=r;E.snd('tick');if(a&&!fits(i,a[0],a[1],r))P.at[i]=0}
     else{const cx=Math.round((o.px-X)/U),cy=Math.round((o.py-Y)/U);if(fits(i,cx,cy,P.r[i])){P.at[i]=[cx,cy];E.snd('drop')}else{if(o.py<Y+5*U){P.miss++;t=ART[i][1]+'：「'+['擠一下啦！','我的手還在外面！','踩到別人了！','換個方向試試看！'][P.miss%4]+'」';E.snd('no')}P.at[i]=0}}
-    if(P.at.every(z=>z)){E.draw('塞滿了！');E.snd('win');win()}else E.draw(t)};v.onpointercancel=()=>{if(d){d=null;E.draw()}}},
+    if(P.at.every(z=>z)){E.draw('塞滿了！');E.snd('win');win()}else E.draw(t)};v.onpointercancel=e=>{if(d&&e.pointerId===d.id){d=null;E.draw()}}},
   act:{row(i){P.c=+i;E.draw()},clear(){P.at=P.at.map((a,i)=>P.lock&&i===0?a:0);E.draw()},help(){P.at=[[0,0],0,0,0];P.r[0]=0;P.lock=1;E.snd('drop');E.draw('頭版：「借過借過，我最大，我先站。」')}}};return pz};
 
 /* ---------- 頭版：最後一刀 ---------- */
@@ -224,11 +224,12 @@ const pFront=()=>{const S=E.S,P=S.p.front=S.p.front||{m:{},n:0,v:''};
   act:{rm(k){if(P.m[k]){delete P.m[k];E.snd('tap');E.draw()}},
    print(){const m=P.m,ks=Object.keys(m).map(Number),bad=ks.find(k=>[1,2,4,7,8].includes(k));
     if(!ks.some(k=>k<9)){E.shake('hd','機器一口氣唸完，差點沒氣。中間要有地方停下來。');return}
-    if(bad){P.n++;E.shake('hd','卡紙了！「'+HEAD.slice(0,bad).join('')+'」「'+HEAD.slice(bad).join('')+'」，這樣唸得順嗎？'+many(P.n));return}
+    if(bad){P.n++;E.shake('hd','卡紙了！「'+str()+'」，這樣唸得順嗎？'+many(P.n));return}
     if(!m[9]){E.shake('hd','最後一個字的後面，還少一個標點。');return}
-    if(m[6]&&(m[5]==='？'||m[6]==='？')){E.S.f.head=str();E.snd('press');E.later(ending,900);return}
+    if((m[6]==='？'&&!m[5])||(m[5]==='？'&&m[6]&&m[6]!=='？')){E.S.f.head=str();E.snd('press');E.later(ending,900);return}
     P.n++;
-    if(m[6]){E.shake('hd','快對了！「留下來陪我不」是在命令人，還是在問人？');return}
+    if(m[6]&&!m[5]){E.shake('hd','快對了！「留下來陪我不」是在命令人，還是在問人？');return}
+    if(m[6]&&m[5]){E.shake('hd','快對了！再想想「留下來陪我」和「不」後面要放哪個標點？');return}
     if(!m[5]){E.shake('hd','後面那一長串，還是看不出來可不可以走。');return}
     log('頭版：'+str());trap(P.n)}}};return pz};
 const trap=n=>{const f=E.fx(np('留下來陪我，不可以走','<p>本報今天起多了四位記者：哲哲、晴晴、安安、鈴鈴。<br>四個人永遠不會下班。</p>')+'<p id="fg">門縫一條一條，全部不見了……</p>');f.className='trap';E.snd('boom');setTimeout(()=>{if(f.hidden)return;E.snd('rewind');$('fg').innerHTML='「等一下！倒帶！倒帶！」<br>（鈴鈴用全身的力氣拉下拉桿）';f.onclick=()=>{f.onclick=null;f.className='';E.fx('');E.draw(n>1?'門要能打開才行。哪三個字一定要連在一起？':'好險。這句話，還有沒有別的唸法？')}},2300)};
@@ -262,7 +263,7 @@ const END={1(){E.over('<div class="card">'+desk('我不會叫所以我印報紙'
  2(){E.over('<div class="card"><svg viewBox="0 0 400 210" class="show"><rect width="400" height="210" fill="#22292b"/>'+['，','。','？','！'].map((c,k)=>'<circle cx="'+(74+k*84)+'" cy="146" r="15" fill="#f4ead0"/><text x="'+(74+k*84)+'" y="153" text-anchor="middle" font-size="18" font-weight="700" '+KAI+'>'+c+'</text>').join('')+'<g>'+mv('0 -46;0 0;0 0;0 -46',1.8)+'<ellipse cx="200" cy="92" rx="104" ry="74" fill="#17191d" stroke="#3b444b" stroke-width="4"/><g transform="translate(200 100) scale(3.300)">'+PAWS+'</g></g></svg><p>標點鍵太小了。牠的腳掌，一次會按到四個。</p><p>「原來標點不是被偷走，是<b>按不到</b>啊！」</p><button class="go" data-a="end:3">幫牠印最後一句</button></div>');E.snd('type')},
  3(){E.over('<div class="card"><h2>明天的報紙，還有一格空白</h2><p>要印什麼給總編輯？大家一起選。</p>'+LINE.map((l,i)=>'<button data-a="last:'+i+'">'+l+'</button>').join('')+'</div>')},
  4(){E.win();E.redraw();result()}};
-const result=()=>{const S=E.S,t=E.stats(),l=S.f.log||[];E.over('<div class="card">'+np('號外！更正啟事','<p>本報昨夜印錯 '+l.length+' 次，已全部倒帶更正：</p>'+(l.length?'<ol>'+l.map(x=>'<li>'+x+'</li>').join('')+'</ol>':'<p>一次都沒有印錯。總編輯有一點失望，因為牠很想看牛。</p>')+(tch(S)>2?'<div class="who all sm"><img src="'+IMG.kid+'" alt="KID 主任"><img src="'+IMG.rich+'" alt="RICH 主任"><img src="'+IMG.jiang+'" alt="姜主任"></div><p class="ads">三位主任今天早上準時出現，說昨晚做了一個夢。</p>':'')+'<p class="lastl">'+LINE[S.f.last||0]+'</p><p class="ads">值夜記者：哲哲、晴晴、安安、鈴鈴<br>花了 '+t.min+' 分 '+t.sec+' 秒，收到 '+t.hints+' 張紙條，找到 '+tch(S)+'／3 位主任</p>','今天出版')+'<button class="go" data-a="leave">回到走廊</button></div>')};
+const result=()=>{const S=E.S,t=E.stats(),l=S.f.log||[],hn=Math.max(t.hints,S.f.tcnt||0);E.over('<div class="card">'+np('號外！更正啟事','<p>本報昨夜印錯 '+l.length+' 次，已全部倒帶更正：</p>'+(l.length?'<ol>'+l.map(x=>'<li>'+x+'</li>').join('')+'</ol>':'<p>一次都沒有印錯。總編輯有一點失望，因為牠很想看牛。</p>')+(tch(S)>2?'<div class="who all sm"><img src="'+IMG.kid+'" alt="KID 主任"><img src="'+IMG.rich+'" alt="RICH 主任"><img src="'+IMG.jiang+'" alt="姜主任"></div><p class="ads">三位主任今天早上準時出現，說昨晚做了一個夢。</p>':'')+'<p class="lastl">'+LINE[S.f.last||0]+'</p><p class="ads">值夜記者：哲哲、晴晴、安安、鈴鈴<br>花了 '+t.min+' 分 '+t.sec+' 秒，收到 '+hn+' 張紙條，找到 '+tch(S)+'／3 位主任</p>','今天出版')+'<button class="go" data-a="leave">回到走廊</button></div>')};
 
 /* ========== 氣送管：沒有標點的提示，全組唸通才看得懂 ========== */
 const hints=S=>{const s=S.step;return [
@@ -295,7 +296,7 @@ E.rooms.news={id:'news',names,face,photo:{師:IMG.rich,姜:IMG.jiang,凱:IMG.kid
   c_rich:{name:'RICH 主任的採訪證',tip:'圈出錯的地方。只能用一次。解題的時候，點上面的「採訪證」。',svg:card('rich','#20479a')}},
  nope(i){return i[1]==='_'?[['','採訪證要在解題的時候用。點上面的「採訪證」。']]:[{knife:['丁','不要拿刀亂揮啦！'],lens:['乙','放大了，還是看不出什麼。'],types:['甲','標點不能亂丟，會踩到。'],drafts:['乙','稿子要排在格子板上。'],fur:['丁','它……它剛剛是不是動了一下？'],coupon:['丙','這張很珍貴，不可以亂用。'],cocoa:['丙','冷可可也是可可。']}[i]]},
  act:{bye(){const f=bye;bye=null;E.hideOver();if(f)f()},got(){const f=after;after=null;if(f)f()},
-  pullt(){const S=E.S;S.f.tube=hints(S).id;E.snd('slide');E.save();E.redraw();ask()},readt(){const S=E.S,h=hints(S);S.hint[h.id]=(S.hint[h.id]||0)+1;S.f.tube=0;E.snd('ok');E.save();E.redraw();ask()},
+  pullt(){const S=E.S;S.f.tube=hints(S).id;S.f.tcnt=(S.f.tcnt||0)+1;E.snd('slide');E.save();E.redraw();ask()},readt(){const S=E.S,h=hints(S);S.hint[h.id]=(S.hint[h.id]||0)+1;S.f.tube=0;E.snd('ok');E.save();E.redraw();ask()},
   end(n){E.snd('tap');END[n]()},last(i){E.S.f.last=+i;E.save();E.snd('win');E.over('<div class="card">'+desk(LINE[i].replace(/[，。！]/g,''))+'<p class="big" style="font-size:clamp(26px,6vw,40px)">'+LINE[i]+'</p><p>黑狗看了好久好久。然後，尾巴搖得整張椅子都在轉。</p><button class="go" data-a="end:4">天亮了，拿號外</button></div>')},
   sneeze(){E.hideOver();E.snd('tick');E.talk([['','時鐘「滴答」一聲，剛好走到十一點五十分。'],['丁','哈……哈……哈啾！'],['','沒有人說話。'],['乙','印什麼，就會發生什麼。'],['丙','那……可以印雞排嗎？'],['','背後的門「喀」一聲鎖上了。牆上的管子「咚」地掉下一張紙條。']],()=>{E.snd('knock');E.over('<div class="card"><div class="memo">天亮以前改得完不</div><button class="go" data-a="memo">這是什麼意思？</button></div>')})},
   memo(){E.hideOver();E.note('紙條上的古早問法','改得完不？＝改得完嗎？');E.talk([['甲','「改得完不」？話只講一半？'],['乙','不是。「不」放在最後面，就是在問人。「改得完不？」就是「改得完嗎？」'],['丁','那個人……為什麼不打標點？'],['甲','先不管！印刷機旁邊有四則明天的新聞，也都沒有標點。要找東西把它們切開！']],()=>{E.S.f.in=1;E.save();E.redraw()})}},
