@@ -45,8 +45,11 @@ button:focus-visible,.hot:focus-visible,#hall:focus-visible{outline:3px solid va
 .turn{position:absolute;bottom:calc(var(--bar,90px) + 12px);width:60px;height:60px;padding:0;background:#06141b99;border-radius:12px}
 .turn svg{width:30px;fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round}
 #tl{left:8px}#tr{right:8px}
-#top{position:absolute;top:max(8px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
+#top{position:absolute;top:max(8px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;gap:8px}
+#top .topl{display:flex;align-items:center;gap:8px;pointer-events:none}
 #top button{pointer-events:auto;background:#06141b99;font-size:15px}
+#clk,.pclk{flex:none!important;background:#06141bcc;border:1px solid #ffdf7a55;color:var(--gold);border-radius:10px;padding:6px 11px;font:700 15px/1.2 monospace;letter-spacing:.05em;white-space:nowrap}
+@media (max-width:600px){#clk,.pclk{padding:5px 8px;font-size:13px}#goal{top:calc(max(10px,env(safe-area-inset-top)) + 48px);max-width:calc(100% - 24px)}}
 #bar{display:flex;gap:8px;align-items:center;background:linear-gradient(#6b3f22,#4b2a16);padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:4px solid #8f5a34}
 #items{flex:1;display:flex;flex-wrap:wrap;gap:8px;min-height:64px;align-items:center}
 #items button{width:62px;height:62px;padding:4px;background:#2c180c;border-radius:12px;touch-action:none;animation:pop .4s}
