@@ -38,7 +38,7 @@ const startBgm=id=>{if(!sound||calm)return;const tr=BGM[id]||BGM.midnight;if(bgm
 let hs=null,twVoice=null;
 const pickVoice=()=>{if(!window.speechSynthesis)return null;const vs=speechSynthesis.getVoices();twVoice=vs.find(v=>/zh[-_]TW/i.test(v.lang)&&/Google|Hsiao|Mei|Yating|Han/i.test(v.name))||vs.find(v=>/zh[-_]TW/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null;return twVoice};
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-E.hiss=v=>{if(!hs&&!v)return;duckBgm(v>.05);try{ctx();if(!hs){const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(.6+.4*Math.sin(i/900));const s=ac.createBufferSource(),l=ac.createBiquadFilter();s.buffer=b;s.loop=true;l.type='bandpass';l.frequency.value=1700;l.Q.value=.5;hs=ac.createGain();hs.gain.value=0;s.connect(l).connect(hs).connect(ac.m);s.start()}hs.gain.setTargetAtTime(sound?v*.22:0,ac.currentTime,.06)}catch(e){}};
+E.hiss=v=>{if(!hs&&!v)return;duckBgm(v>.05);try{ctx();if(!hs){const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(.6+.4*Math.sin(i/900));const s=ac.createBufferSource(),l=ac.createBiquadFilter();s.buffer=b;s.loop=true;l.type='bandpass';l.frequency.value=1100;l.Q.value=.8;hs=ac.createGain();hs.gain.value=0;s.connect(l).connect(hs).connect(ac.m);s.start()}hs.gain.setTargetAtTime(sound?v*.055:0,ac.currentTime,.06)}catch(e){}};
 E.mumble=n=>{if(!sound)return;duckBgm(true,n*280+500);try{ctx();let t=ac.currentTime+.1;for(let i=0;i<n;i++){const o=ac.createOscillator(),a=ac.createBiquadFilter(),b=ac.createBiquadFilter(),g=ac.createGain(),f=150+Math.random()*70;o.type='sawtooth';o.frequency.setValueAtTime(f*1.15,t);o.frequency.linearRampToValueAtTime(f*.85,t+.2);a.type='bandpass';a.Q.value=5;a.frequency.setValueAtTime(400+Math.random()*500,t);a.frequency.linearRampToValueAtTime(400+Math.random()*500,t+.2);b.type='lowpass';b.frequency.value=1100;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.5,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.23);o.connect(a).connect(b).connect(g).connect(ac.m);o.start(t);o.stop(t+.25);t+=.25}}catch(e){}};
 const MOOD_V={happy:{rate:1.26,pitch:1.52},ask:{rate:.98,pitch:1.38},shy:{rate:.58,pitch:.68},calm:{rate:.88,pitch:.92},funny:{rate:1.18,pitch:1.35},radio_ok:{rate:1.06,pitch:1.14}};
 const moodCue=m=>{try{ctx();const t=ac.currentTime;if(m==='happy'){tone(587,.09,t,'triangle',.09);tone(880,.14,t+.08,'triangle',.1)}else if(m==='ask'){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(340,t);o.frequency.exponentialRampToValueAtTime(620,t+.22);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.24);o.connect(g).connect(ac.m);o.start(t);o.stop(t+.25)}else if(m==='shy'){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(280,t);o.frequency.exponentialRampToValueAtTime(175,t+.32);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.34);o.connect(g).connect(ac.m);o.start(t);o.stop(t+.35)}}catch(e){}};
@@ -140,7 +140,7 @@ E.wait=(html,f)=>{let n=10;over('<div class="card">'+html+'<p class="big" id="cd
 
 /* ---------- 近景面板 ---------- */
 E.open=(pz,skin)=>zoom(()=>{if(!$('talk').hidden||!$('black').hidden)return;clearDrag();PZ=pz;sel=null;items();$('panel').className=skin||'';$('panel').hidden=false;E.draw();$('panel').scrollTop=0;requestAnimationFrame(()=>{$('panel').scrollTop=0})});
-E.draw=m=>{if(!PZ)return;clearDrag();const p=PZ.draw();$('pin').innerHTML='<div class="ph"><span class="pclk" id="pclk">'+fmtClk(S.sec)+'</span><span></span><button data-a="book">筆記本</button><button data-a="dog">'+(R.helper?R.helper.name:'叫黑狗')+'</button>'+(PZ.aid&&S.items.some(i=>i[1]==='_')?'<button data-a="cards">'+(R.card||'求救卡')+'</button>':'')+'<button data-a="close">退後</button></div><div class="pb"><div class="main">'+p[0]+'</div><div class="side"><p class="msg" id="msg" aria-live="polite">'+(m||'')+'</p>'+(p[1]||'')+'</div></div>';if(PZ.ready)PZ.ready();E.save()};
+E.draw=m=>{if(!PZ)return;clearDrag();const p=PZ.draw();$('pin').innerHTML='<div class="ph"><span class="pclk" id="pclk"><i class="lamp2"></i>'+fmtClk(remSec())+'</span><span></span><button data-a="book">筆記本</button><button data-a="dog">'+(R.helper?R.helper.name:'叫黑狗')+'</button>'+(PZ.aid&&S.items.some(i=>i[1]==='_')?'<button data-a="cards">'+(R.card||'求救卡')+'</button>':'')+'<button data-a="close">退後</button></div><div class="pb"><div class="main">'+p[0]+'</div><div class="side"><p class="msg" id="msg" aria-live="polite">'+(m||'')+'</p>'+(p[1]||'')+'</div></div>';showClk();if(PZ.ready)PZ.ready();E.save()};
 E.close=()=>{clearDrag();$('panel').hidden=true;$('pin').innerHTML='';if(PZ&&PZ.leave)PZ.leave();PZ=null;$('stage').style.transform='';};
 E.msg=t=>{const m=$('msg');if(m)m.textContent=t};
 E.shake=(id,t)=>{E.snd('no');const e=$(id);if(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}if(t)E.msg(t)};
@@ -207,15 +207,20 @@ E.pull=o=>({draw:()=>['<div class="pull"><svg viewBox="0 0 400 300">'+o.svg+'</s
 
 /* ---------- 進出教室 ---------- */
 const fmtClk=n=>String(n/60|0).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
-const showClk=()=>{if(!S)return;const t=fmtClk(S.sec);if($('clk'))$('clk').textContent=t;if($('pclk'))$('pclk').textContent=t};
-setInterval(()=>{if(R&&!$('game').hidden&&!document.hidden&&!S.done){S.sec++;showClk();if(S.sec%10===0)E.save();if(S.sec%60===0&&R.minute)R.minute()}},1000);
+const remSec=()=>S?Math.max(0,((R&&R.limit)||1800)+(S.ext||0)-S.sec):1800;
+const showClk=()=>{if(!S)return;const r=remSec(),t='<i class="lamp2"></i>'+fmtClk(r),w=!S.done&&r<=300&&r>120,c=!S.done&&r<=120;
+ for(const id of['clk','pclk']){const el=$(id);if(!el)continue;el.innerHTML=t;el.classList.toggle('warn',w);el.classList.toggle('crit',c)}
+ $('game').classList.toggle('crit',c);$('panel').classList.toggle('crit',c)};
+setInterval(()=>{if(R&&!$('game').hidden&&!document.hidden&&!S.done&&!S.f.toShown){S.sec++;showClk();if(S.sec%10===0)E.save();if(remSec()<=0){S.f.toShown=1;E.save();E.snd('boom');over('<div class="card"><h2>時間到了！</h2><p>30 分鐘已經過了，離逃出教室只差一點點！</p><button class="go" data-a="ext5">加時 5 分鐘繼續挑戰</button><button data-a="leave">先回到走廊</button></div>');return}if(S.sec%60===0&&R.minute)R.minute()}},1000);
 const DOGBTN={name:'叫黑狗',svg:$('dog').querySelector('svg').outerHTML};
+E.won=id=>!!(get('won')||{})[id];
 E.enter=(id,s)=>{R=E.rooms[id];S=s||fresh();$('menu').hidden=true;$('teach').hidden=true;$('game').hidden=false;$('dot').hidden=true;sel=null;const hp=R.helper||DOGBTN;$('dog').innerHTML=hp.svg+hp.name;const ts=$('toast');if(ts)ts.hidden=true;$('stage').style.setProperty('--dim','');E.close();hideOver();showClk();startBgm(id);
  $('pano').innerHTML=R.walls.map(()=>'<div class="wall"></div>').join('');E.redraw();items();E.look(S.v||0,true);if(s&&s.f.in)R.resume();else R.start()};
-E.leave=()=>{cancelAnimationFrame(anim);clearDrag();stopBgm();E.save();E.close();hideOver();$('talk').hidden=$('black').hidden=$('lids').hidden=true;E.fx('');cb=null;clearInterval(tt);$('game').hidden=true;$('menu').hidden=false;R=null;E.menu()};
+E.leave=()=>{cancelAnimationFrame(anim);clearDrag();stopBgm();$('game').classList.remove('crit');$('panel').classList.remove('crit');E.save();E.close();hideOver();$('talk').hidden=$('black').hidden=$('lids').hidden=true;E.fx('');cb=null;clearInterval(tt);$('game').hidden=true;$('menu').hidden=false;R=null;E.menu()};
 $('exit').onclick=()=>over('<div class="card"><h2>先離開教室？</h2><p>進度會留在這台裝置上，下次可以接著玩。</p><button class="go" data-a="leave">回到走廊</button><button data-a="hide">繼續玩</button></div>');
 act.leave=()=>E.leave();
-E.win=()=>{const w=get('won')||{};w[R.id]=1;put('won',w);S.done=1;E.save()};
+act.ext5=()=>{if(!S)return;S.ext=(S.ext||0)+300;S.f.toShown=0;E.save();hideOver();showClk();E.snd('ok')};
+E.win=()=>{const w=get('won')||{};w[R.id]=1;put('won',w);S.done=1;showClk();E.save()};
 E.stats=()=>({min:S.sec/60|0,sec:S.sec%60,hints:Object.values(S.hint).reduce((a,b)=>a+b,0)});
 
 /* ---------- 走廊 ---------- */
@@ -229,7 +234,7 @@ const door=(r,i,won,saved)=>{const o=!!r.id;return '<svg viewBox="0 0 260 560" c
  +(o?'':'<path d="M60 230L200 390M200 230L60 390" stroke="#c9a03c" stroke-width="15"/><rect x="104" y="288" width="52" height="42" rx="6" fill="#8d9a98"/><path d="M114 288V274A16 16 0 0 1 146 274V288" fill="none" stroke="#8d9a98" stroke-width="7"/>')
  +(o&&!won&&!r.glow?'<g class="ceye"><circle cx="112" cy="196" r="4" fill="#ffdf7a"/><circle cx="128" cy="196" r="4" fill="#ffdf7a"/></g>':'')
  +'<text x="130" y="518" text-anchor="middle" font-size="22" font-weight="700" font-family="LXGW WenKai TC,DFKai-SB,serif" fill="'+(o?'#ffdf7a':'#8fa9a8')+'">'+(o?r.name:'還沒開放')+'</text>'+(o?'<text x="130" y="546" text-anchor="middle" font-size="16" font-family="Noto Sans TC,sans-serif" fill="#c9f0e4">'+(won?r.done||'已經逃出來了':saved?'裡面還有人……':r.tease||'門縫裡有一雙眼睛')+'</text>':'')+'</svg>'};
-E.menu=()=>{const w=get('won')||{};$('mNote').textContent='左右滑動，看看其他教室';$('hall').innerHTML=E.list.map((r,i)=>{const s=r.id&&get('save:'+r.id);return door(r,i,r.id&&w[r.id],s&&s.f.in&&!s.done)}).join('')};
+E.menu=()=>{const w=get('won')||{};$('mNote').textContent=w.midnight&&!w.news?'校刊社的燈亮了，裡面好像有印刷機的聲音……':w.news&&!w.midnight?'國文教室的門縫裡，好像還有一雙眼睛在看著你……':'左右滑動，看看其他教室';$('hall').innerHTML=E.list.map((r,i)=>{const s=r.id&&get('save:'+r.id);return door(r,i,r.id&&w[r.id],s&&s.f.in&&!s.done)}).join('')};
 const pickDoor=id=>{const s=get('save:'+id);E.snd('door');if(s&&s.f.in&&!s.done){over('<div class="card"><h2>'+E.list.find(r=>r.id===id).name+'</h2><p>上次還沒逃出來。</p><button class="go" data-a="cont:'+id+'">接著玩</button><button data-a="new:'+id+'">從頭開始</button><button data-a="hide">先不進去</button></div>')}else E.enter(id)};
 act.cont=id=>E.enter(id,get('save:'+id));act.new=id=>E.enter(id);
 let taps=0;

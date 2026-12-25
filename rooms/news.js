@@ -1,7 +1,7 @@
 /* 《明天的報紙》（校刊社）：故事、畫面、謎題都在這一份檔案 */
 {
 const E=window.Esc,$=i=>document.getElementById(i),KAI='font-family="LXGW WenKai TC,DFKai-SB,serif"';
-const names={甲:'哲哲',乙:'晴晴',丙:'安安',丁:'鈴鈴',姜:'姜主任',凱:'KID 主任',師:'RICH 主任',萱:'小萱',樂:'阿樂',霖:'霖霖',謙:'謙謙',狗:'總編輯'};
+const names={甲:'哲哲',乙:'晴晴',丙:'安安',丁:'鈴鈴',姜:'姜主任',凱:'KID 老師',師:'RICH 老師',萱:'小萱',樂:'阿樂',霖:'霖霖',謙:'謙謙',狗:'總編輯'};
 const IMG={rich:'assets/rich.webp',kid:'assets/kid.webp',jiang:'assets/jiang.webp'};
 const DOG=E.rooms.midnight.dogArt;
 
@@ -234,12 +234,12 @@ const pFront=()=>{const S=E.S,P=S.p.front=S.p.front||{m:{},n:0,v:''};
     log('頭版：'+str());trap(P.n)}}};return pz};
 const trap=n=>{const f=E.fx(np('留下來陪我，不可以走','<p>本報今天起多了四位記者：哲哲、晴晴、安安、鈴鈴。<br>四個人永遠不會下班。</p>')+'<p id="fg">門縫一條一條，全部不見了……</p>');f.className='trap';E.snd('boom');setTimeout(()=>{if(f.hidden)return;E.snd('rewind');$('fg').innerHTML='「等一下！倒帶！倒帶！」<br>（鈴鈴用全身的力氣拉下拉桿）';f.onclick=()=>{f.onclick=null;f.className='';E.fx('');E.draw(n>1?'門要能打開才行。哪三個字一定要連在一起？':'好險。這句話，還有沒有別的唸法？')}},2300)};
 
-/* ========== 三位主任 ========== */
-const T={jiang:['姜主任','明天的雨傘，品質很好。'],kid:['KID 主任','登我的尋人啟事？我又沒有不見！'],rich:['RICH 主任','我的廣告費，也是一個字五元。']};
+/* ========== 三位師長 ========== */
+const T={jiang:['姜主任','明天的雨傘，品質很好。'],kid:['KID 老師','登我的尋人啟事？我又沒有不見！'],rich:['RICH 老師','我的廣告費，也是一個字五元。']};
 const SAY={
  jiang:[['甲','姜主任！快救我們出去！'],['姜','我人在明天，現在過不去啊！'],['乙','那明天的天氣怎麼樣？'],['姜','那要看你們今天怎麼切。這張採訪證拿去用。'],['','一張採訪證從相框裡掉出來。']],
- kid:[['丙','KID 主任，有人登報在找您耶。'],['凱','找我？我沒有不見，我只是在明天。'],['丁','明天……有比較不可怕嗎？'],['凱','有，明天有早餐。這張給你們。']],
- rich:[['甲','RICH 主任，您的廣告怎麼這麼小？'],['師','一個字五元，我只買了七個字。'],['乙','上面寫著……「看得到的都很棒」。'],['師','明天見！寫錯沒關係，我會幫你們圈出來。']]};
+ kid:[['丙','KID 老師，有人登報在找您耶。'],['凱','找我？我沒有不見，我只是在明天。'],['丁','明天……有比較不可怕嗎？'],['凱','有，明天有早餐。這張給你們。']],
+ rich:[['甲','RICH 老師，您的廣告怎麼這麼小？'],['師','一個字五元，我只買了七個字。'],['乙','上面寫著……「看得到的都很棒」。'],['師','明天見！寫錯沒關係，我會幫你們圈出來。']]};
 const tch=S=>['kid','jiang','rich'].filter(k=>S.f['t_'+k]).length;
 let bye=null;
 const meet=(k,f)=>{const S=E.S,nw=!S.f['t_'+k];S.f['t_'+k]=1;E.save();E.snd('win');E.over('<div class="card"><div class="who"><img src="'+IMG[k]+'" alt="'+T[k][0]+'"></div><h2>找到'+(k==='jiang'?'':' ')+T[k][0]+'了！</h2><p>「'+T[k][1]+'」</p><button class="go" data-a="bye">揮揮手</button></div>');
@@ -258,12 +258,12 @@ const PAWS='<g fill="#5a4048"><ellipse cx="0" cy="8" rx="13" ry="10"/><circle cx
 const desk=t=>'<svg viewBox="0 0 400 270" class="show"><rect width="400" height="270" fill="#6b4a35"/><circle cx="200" cy="110" r="150" fill="#ffdf8a" opacity=".25"/><path d="M128 200V76Q128 30 200 30Q272 30 272 76V200Z" fill="#a53417"/><g transform="translate(-206 -418) scale(1.420)">'+DOG+'</g><path d="M20 206H380V270H20Z" fill="#8f5a34"/><path d="M20 206H380V216H20Z" fill="#c08a55"/><path d="M118 182H282L296 224H104Z" fill="#22292b"/><rect x="140" y="'+(t?120:146)+'" width="120" height="'+(t?66:40)+'" fill="#f4ead0"/>'+(t?'<text x="200" y="148" text-anchor="middle" font-size="13" font-weight="700" fill="#22201a" '+KAI+'>'+t.slice(0,8)+'</text><text x="200" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="#22201a" '+KAI+'>'+t.slice(8)+'</text>':'')+[...Array(18)].map((_,k)=>'<circle cx="'+(130+k%9*17.5)+'" cy="'+(196+(k/9|0)*14)+'" r="5" fill="#f4ead0"/>').join('')+'</svg>';
 const ending=()=>{const S=E.S;S.f.open=1;E.close();E.look(3);E.redraw();E.snd('door');
  E.talk([['','機器吐出頭版：「'+S.f.head+'」'],['','「喀噠。」出口的門，自己打開了。'],['甲','開了！快走！'],['丙','……等一下。'],['丙','「留下來陪我不？」所以，是有人想要我們陪他，才問的嗎？'],['','四個人停在門口，一起回頭看。總編輯室的燈，亮了起來。'],['丁','我、我不怕。……大家一起開門，好不好？']],()=>{E.snd('knock');
-  E.over('<div class="card">'+desk('')+'<p>椅子慢慢轉過來。坐在上面的，是一隻<b>黑狗</b>。</p><button class="go" data-a="end:1">是你！</button></div>')})};
+  E.over('<div class="card">'+desk('')+'<p>'+(E.won('midnight')?'椅子慢慢轉過來。坐在上面的，竟然是國文教室那隻黑狗——<b>默</b>！':'椅子慢慢轉過來。坐在上面的，是一隻<b>黑狗</b>。')+'</p><button class="go" data-a="end:1">'+(E.won('midnight')?'總編輯原來是你！':'是你！')+'</button></div>')})};
 const END={1(){E.over('<div class="card">'+desk('我不會叫所以我印報紙')+'<p>牠抬起腳掌，一個字一個字，慢慢敲。</p><button class="go" data-a="end:2">為什麼沒有標點？</button></div>');[0,300,600,900,1200].forEach(m=>setTimeout(()=>E.snd('type'),m))},
  2(){E.over('<div class="card"><svg viewBox="0 0 400 210" class="show"><rect width="400" height="210" fill="#22292b"/>'+['，','。','？','！'].map((c,k)=>'<circle cx="'+(74+k*84)+'" cy="146" r="15" fill="#f4ead0"/><text x="'+(74+k*84)+'" y="153" text-anchor="middle" font-size="18" font-weight="700" '+KAI+'>'+c+'</text>').join('')+'<g>'+mv('0 -46;0 0;0 0;0 -46',1.8)+'<ellipse cx="200" cy="92" rx="104" ry="74" fill="#17191d" stroke="#3b444b" stroke-width="4"/><g transform="translate(200 100) scale(3.300)">'+PAWS+'</g></g></svg><p>標點鍵太小了。牠的腳掌，一次會按到四個。</p><p>「原來標點不是被偷走，是<b>按不到</b>啊！」</p><button class="go" data-a="end:3">幫牠印最後一句</button></div>');E.snd('type')},
  3(){E.over('<div class="card"><h2>明天的報紙，還有一格空白</h2><p>要印什麼給總編輯？大家一起選。</p>'+LINE.map((l,i)=>'<button data-a="last:'+i+'">'+l+'</button>').join('')+'</div>')},
  4(){E.win();E.redraw();result()}};
-const result=()=>{const S=E.S,t=E.stats(),l=S.f.log||[],hn=Math.max(t.hints,S.f.tcnt||0);E.over('<div class="card">'+np('號外！更正啟事','<p>本報昨夜印錯 '+l.length+' 次，已全部倒帶更正：</p>'+(l.length?'<ol>'+l.map(x=>'<li>'+x+'</li>').join('')+'</ol>':'<p>一次都沒有印錯。總編輯有一點失望，因為牠很想看牛。</p>')+(tch(S)>2?'<div class="who all sm"><img src="'+IMG.kid+'" alt="KID 主任"><img src="'+IMG.rich+'" alt="RICH 主任"><img src="'+IMG.jiang+'" alt="姜主任"></div><p class="ads">三位主任今天早上準時出現，說昨晚做了一個夢。</p>':'')+'<p class="lastl">'+LINE[S.f.last||0]+'</p><p class="ads">值夜記者：哲哲、晴晴、安安、鈴鈴<br>花了 '+t.min+' 分 '+t.sec+' 秒，收到 '+hn+' 張紙條，找到 '+tch(S)+'／3 位主任</p>','今天出版')+'<button class="go" data-a="leave">回到走廊</button></div>')};
+const result=()=>{const S=E.S,t=E.stats(),l=S.f.log||[],hn=Math.max(t.hints,S.f.tcnt||0);E.over('<div class="card">'+np('號外！更正啟事','<p>本報昨夜印錯 '+l.length+' 次，已全部倒帶更正：</p>'+(l.length?'<ol>'+l.map(x=>'<li>'+x+'</li>').join('')+'</ol>':'<p>一次都沒有印錯。總編輯有一點失望，因為牠很想看牛。</p>')+(tch(S)>2?'<div class="who all sm"><img src="'+IMG.kid+'" alt="KID 老師"><img src="'+IMG.rich+'" alt="RICH 老師"><img src="'+IMG.jiang+'" alt="姜主任"></div><p class="ads">姜主任、KID 老師和 RICH 老師今天早上準時出現，說昨晚做了一個夢。</p>':'')+'<p class="lastl">'+LINE[S.f.last||0]+'</p><p class="ads">值夜記者：哲哲、晴晴、安安、鈴鈴<br>花了 '+t.min+' 分 '+t.sec+' 秒，收到 '+hn+' 張紙條，找到 '+tch(S)+'／3 位老師</p>','今天出版')+'<button class="go" data-a="leave">回到走廊</button></div>')};
 
 /* ========== 氣送管：沒有標點的提示，全組唸通才看得懂 ========== */
 const hints=S=>{const s=S.step;return [
@@ -292,8 +292,8 @@ E.rooms.news={id:'news',names,face,photo:{師:IMG.rich,姜:IMG.jiang,凱:IMG.kid
   coupon:{name:'雞排折價券',tip:'三年前就過期了。安安說還能用。',svg:'<path d="M6 16H54V44H6Z" fill="#ffdf7a"/><path d="M40 16V44" stroke="#a53417" stroke-width="2" stroke-dasharray="4 3"/><path d="M12 30Q14 20 24 22Q36 22 34 32Q28 40 18 38Q10 38 12 30Z" fill="#c07f3c"/><text x="47" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#a53417">折</text>'},
   cocoa:{name:'半杯冷可可',tip:'冷掉了，上面有一圈毛茸茸的印子。',svg:'<path d="M12 16H42L38 50H16Z" fill="#f4ead0"/><path d="M42 22Q56 24 52 34Q50 42 39 40" fill="none" stroke="#f4ead0" stroke-width="5"/><ellipse cx="27" cy="17" rx="14" ry="4" fill="#5b3216"/>'},
   c_jiang:{name:'姜主任的採訪證',tip:'告訴你要注意哪裡。只能用一次。解題的時候，點上面的「採訪證」。',svg:card('jiang','#c23f2c')},
-  c_kid:{name:'KID 主任的採訪證',tip:'偷看一點點明天。只能用一次。解題的時候，點上面的「採訪證」。',svg:card('kid','#2f7f8c')},
-  c_rich:{name:'RICH 主任的採訪證',tip:'圈出錯的地方。只能用一次。解題的時候，點上面的「採訪證」。',svg:card('rich','#20479a')}},
+  c_kid:{name:'KID 老師的採訪證',tip:'偷看一點點明天。只能用一次。解題的時候，點上面的「採訪證」。',svg:card('kid','#2f7f8c')},
+  c_rich:{name:'RICH 老師的採訪證',tip:'圈出錯的地方。只能用一次。解題的時候，點上面的「採訪證」。',svg:card('rich','#20479a')}},
  nope(i){return i[1]==='_'?[['','採訪證要在解題的時候用。點上面的「採訪證」。']]:[{knife:['丁','不要拿刀亂揮啦！'],lens:['乙','放大了，還是看不出什麼。'],types:['甲','標點不能亂丟，會踩到。'],drafts:['乙','稿子要排在格子板上。'],fur:['丁','它……它剛剛是不是動了一下？'],coupon:['丙','這張很珍貴，不可以亂用。'],cocoa:['丙','冷可可也是可可。']}[i]]},
  act:{bye(){const f=bye;bye=null;E.hideOver();if(f)f()},got(){const f=after;after=null;if(f)f()},
   pullt(){const S=E.S;S.f.tube=hints(S).id;S.f.tcnt=(S.f.tcnt||0)+1;E.snd('slide');E.save();E.redraw();ask()},readt(){const S=E.S,h=hints(S);S.hint[h.id]=(S.hint[h.id]||0)+1;S.f.tube=0;E.snd('ok');E.save();E.redraw();ask()},
@@ -311,7 +311,7 @@ E.rooms.news={id:'news',names,face,photo:{師:IMG.rich,姜:IMG.jiang,凱:IMG.kid
   if(o==='photos')return s<2?quip([['丁','照片黑黑的，看不清楚。好像還在等什麼東西。']]):s===2?E.open(pPhoto(),'news'):quip([['丙','每個人的表情都不一樣，好好笑。']]);
   if(o==='board')return s<3?quip([['乙','一塊格子板，橫的 8 格、直的 6 格。等有稿子再來排。']]):s===3?E.open(pBoard(),'news'):quip([['乙','四十八格，一格不剩。']]);
   if(o==='lens'){S.f.lens=1;E.redraw();return E.got('lens',()=>E.talk([['乙','是放大鏡。哪裡有很小很小的字呢？']]))}
-  if(o==='fur'){S.f.fur=1;E.redraw();return E.got('fur',()=>E.talk([['丁','黑、黑色的毛……是誰的？'],['丙','不是我的，我的頭髮還在。']]))}
+  if(o==='fur'){S.f.fur=1;E.redraw();return E.got('fur',()=>E.talk([['丁',E.won('midnight')?'黑、黑色的毛……怎麼有點眼熟？':'黑、黑色的毛……是誰的？'],['丙','不是我的，我的頭髮還在。']]))}
   if(o==='cocoa'){S.f.coca=1;E.redraw();return E.got('cocoa',()=>E.talk([['丙','還有半杯！'],['乙','不准喝。杯子邊邊有毛。']]))}
   if(o==='trash'){S.f.bin=(S.f.bin||0)+1;E.snd('page');E.save();return S.f.bin===1?E.got('coupon',()=>E.talk([['丙','雞排折價券！我就知道今天會有好事！']])):quip([[['丙','裡面還有一張：「明天的雞排全部賣完。」……我不要看了。'],['乙','都是寫錯的句子。原來總編輯也常常寫錯。'],['甲','翻夠了啦。']][Math.min(S.f.bin-2,2)]])}
   if(o==='weather')return S.f.t_jiang?quip([['姜','（照片裡）還在下。快幫我把那一刀切好！']]):S.f.rain?meet('jiang'):quip([['乙','照片霧霧的。明天的天氣還沒決定，要等新聞印出來。']]);
@@ -333,6 +333,6 @@ E.rooms.news={id:'news',names,face,photo:{師:IMG.rich,姜:IMG.jiang,凱:IMG.kid
   const j={'fur:editor':[['','門裡的椅子「嘎」地轉了半圈。'],['丁','它……它認得這撮毛！']],'fur:press':[['丁','不可以把毛放進去，會印出一隻毛茸茸的報紙。']],'cocoa:editor':[['','門裡傳來「咕嚕」一聲。'],['丙','原來總編輯也餓了。']],'coupon:shutter':[['','（櫃臺上的牌子）本店不賣雞排。']],'coupon:editor':[['','折價券從門縫被推了出來，上面多了一個溼溼的印子。']],'lens:fur':[['乙','每一根都油油亮亮的，吃得很好。']],'lens:weather':[['乙','角落有一行小字：「明天的天氣，今天決定。」']],'lens:poster':[['乙','最下面寫著：「拾獲請還給明天。」']],'lens:editor':[['乙','門把上……有腳印？']],'knife:editor':[['乙','不可以。那是門，不是句子。']],'knife:photos':[['丁','不可以切照片裡的人！']]}[i+':'+o];if(j){E.talk(j);return true}return false},
  mix(a,b){const k=[a,b].sort().join();const j={'cocoa,coupon':[['丙','可可配雞排……我的完美早餐。可惜都不能吃。']],'fur,lens':[['乙','每一根都油油亮亮的。這是狗毛嗎？']],'coupon,lens':[['乙','有效日期……三年前。'],['丙','三年前也是日期！']]}[k];if(!j)return false;E.talk(j);return true},
  jump:[['從開場看',s=>{s.f={}}],['一刀新聞',s=>pre(s,0)],['櫃臺密碼',s=>pre(s,1)],['小氣廣告',s=>{pre(s,1);s.f.shut=1}],['標點換臉',s=>pre(s,2)],['塞滿版面',s=>pre(s,3)],['頭版',s=>pre(s,4)]],
- key:['一刀新聞：小萱不吃午餐，會生氣／阿樂想養金魚，缸太小了／冰箱裡沒有牛奶，油還有一點／明天會下雨，傘不用帶','櫃臺密碼：照早、中、下午、晚排，逗號前的字數是 7、6、5、6 → 7656','小氣廣告：紅色水壺昨天在操場遺失，拾獲請還給霖霖（18 字，90 元）。只要東西、樣子、時間、地點、還給誰都在，而且不超過 90 元，都算對','標點：小萱「。」　謙謙「！」　霖霖「？」　阿樂「……」','版面：頭版 24、廣告 12、天氣 6、笑話 6。頭版放左上，廣告站右邊，天氣在左下，笑話在右下；其他塞得滿的排法也算對','頭版：「留下來陪我不？可以走。」或「留下來陪我？不，可以走。」；「留下來陪我，不可以走。」會被關住再倒帶','主任：姜主任（雨傘那則印過以後，看明天的氣象照片）、KID 主任（撥開尋人啟事）、RICH 主任（用放大鏡看舊報紙牆）','沒有用但好玩：黑毛、雞排折價券（廢紙簍）、冷可可（倒進印刷機）；電話可以撥 7656、8629、0000']};
+ key:['一刀新聞：小萱不吃午餐，會生氣／阿樂想養金魚，缸太小了／冰箱裡沒有牛奶，油還有一點／明天會下雨，傘不用帶','櫃臺密碼：照早、中、下午、晚排，逗號前的字數是 7、6、5、6 → 7656','小氣廣告：紅色水壺昨天在操場遺失，拾獲請還給霖霖（18 字，90 元）。只要東西、樣子、時間、地點、還給誰都在，而且不超過 90 元，都算對','標點：小萱「。」　謙謙「！」　霖霖「？」　阿樂「……」','版面：頭版 24、廣告 12、天氣 6、笑話 6。頭版放左上，廣告站右邊，天氣在左下，笑話在右下；其他塞得滿的排法也算對','頭版：「留下來陪我不？可以走。」或「留下來陪我？不，可以走。」；「留下來陪我，不可以走。」會被關住再倒帶','老師：姜主任（雨傘那則印過以後，看明天的氣象照片）、KID 老師（撥開尋人啟事）、RICH 老師（用放大鏡看舊報紙牆）','沒有用但好玩：黑毛、雞排折價券（廢紙簍）、冷可可（倒進印刷機）；電話可以撥 7656、8629、0000']};
 const pre=(s,n)=>{s.f.rain=n>0;s.f.lens=0;s.step=n;s.items=['knife'];s.v=[0,2,1,1,0][n];if(n>1){s.f.shut=1;s.items.push('types')}if(n>2)s.items.push('drafts');s.notes=[['紙條上的古早問法','改得完不？＝改得完嗎？']]};
 }
