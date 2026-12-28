@@ -312,3 +312,21 @@ button:focus-visible,.hot:focus-visible,#hall:focus-visible{outline:3px solid va
 .ordr span{flex:none}#panel.news .row{flex-wrap:nowrap}
 @media (max-width:600px){.ad{gap:5px;padding:10px}.ad button{padding:3px 8px;min-height:40px;font-size:20px}.tile.num{width:50px;height:48px}}
 @media (orientation:portrait) and (min-width:601px){.lay{max-height:54vh}}
+
+/* ===== 地下室《深夜字食堂》 ===== */
+#panel.food{--bk:#2f2546;background:repeating-linear-gradient(90deg,#3a2f55 0 118px,#352b4f 118px 121px);border-color:#6b2a1a}
+#panel.food .msg{font:700 clamp(18px,2.2vw,23px)/1.5 var(--kai)}
+.steam path{animation:stm 2.6s infinite linear;stroke-dasharray:40 60}@keyframes stm{to{stroke-dashoffset:-100}}
+.potbox{position:relative;width:min(100%,520px,62vh);margin:auto;touch-action:none;cursor:grab;outline-offset:4px}.potbox svg{width:100%;display:block;overflow:visible;pointer-events:none}
+#pg{position:absolute;left:18%;bottom:-6px;height:10px;width:0;max-width:64%;background:var(--gold);border-radius:6px}
+.prt .tile{width:58px;height:56px;font-size:32px}
+.bao svg{display:block;width:min(100%,560px);margin:auto}
+.tale{background:var(--paper);color:#22201a;padding:14px 16px;margin:0;font:700 clamp(21px,3vw,29px)/2 var(--kai);border-radius:6px}.tale button{background:#fff;color:#8d7a55;border:2px dashed #c08a55;border-radius:50% 50% 12px 12px;padding:0 9px;margin:0 3px;min-height:42px;font:inherit;line-height:1.4}.tale .cur{border-style:solid;border-color:#d9472f}.tale .ok{color:#a53417;border-color:transparent;background:#ffe9a0}
+.recipe{background:var(--paper);color:#22201a;padding:10px 14px;display:flex;flex-wrap:wrap;gap:4px 14px;font:700 21px/1.5 var(--kai);border-radius:6px}.recipe b{width:100%;color:#a53417}.recipe em{width:100%;font-style:normal;font-size:17px;color:#6b5a3a}.recipe .cur{background:#ffe07a;padding:0 6px}.recipe .fin{color:#2f6f5f}
+.wt .tile{width:74px;height:56px;font-size:25px}.wt .on{background:var(--gold);box-shadow:none;transform:translateY(3px)}
+.memo .sp{font-style:normal;display:inline-block;border:2px dashed #a53417;border-radius:5px;padding:0 3px;margin:0 1px;line-height:1.25;background:#fff}
+.mcard{background:#22292b;border:8px solid #8f5a34;color:#f4ead0;padding:16px}.mcard h2{color:var(--gold);margin:0}.dishes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.dishes span{background:#f4ead0;color:#a53417;border-radius:50%;width:50px;height:50px;display:grid;place-items:center;font:700 29px var(--kai)}.mcard .ads{font-size:15px;opacity:.9}.mcard .who{background:#9fc0d4;padding-top:8px}.mcard .sm img{height:120px}
+.sign{background:#a53417;color:#ffe89a;font:700 clamp(23px,5vw,32px)/1.5 var(--kai);padding:8px 12px;border-radius:6px}
+@media (max-width:600px){.potbox{width:min(100%,46vh)}.prt .tile{width:52px;height:48px;font-size:28px}.wt .tile{width:60px;height:48px;font-size:21px}.tale{font-size:20px;padding:10px 12px}.recipe{font-size:18px;padding:8px 10px}}
+@media (max-width:600px){#goal{top:calc(max(10px,env(safe-area-inset-top)) + 48px);max-width:calc(100% - 24px)}}
+@media (max-width:600px){#panel.food .pho svg{max-height:84px}#panel.food .lead{font-size:18px;margin:0}#panel.food .shots{gap:8px}#panel.food .pool.prt{gap:6px}#panel.food .prt .tile{width:49px}}

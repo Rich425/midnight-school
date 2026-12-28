@@ -21,6 +21,7 @@ const MOOD={
  shy:'<g fill="#fff" stroke="#22201a" stroke-width="2"><circle cx="38" cy="49" r="7"/><circle cx="62" cy="49" r="7"/></g><circle cx="42" cy="50" r="3"/><circle cx="66" cy="50" r="3"/><path d="M40 66Q44 62 48 66T56 66T62 66" fill="none" stroke="#22201a" stroke-width="3"/><path d="M80 30Q86 40 80 44Q74 40 80 30Z" fill="#5fb7e8"/>'};
 const GL='<g fill="none" stroke="#2b2b33" stroke-width="3"><circle cx="38" cy="50" r="10"/><circle cx="62" cy="50" r="10"/><path d="M48 50H52"/></g>';
 const kid=(k,x,y,s,m,ex)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+(ex||'')+'<path d="M36 128H46V152H34ZM54 128H64L66 152H54Z" fill="#3b4a5c"/><path d="M24 134Q22 82 50 82Q78 82 76 134Z" fill="'+LOOK[k][0]+'"/><circle cx="50" cy="48" r="33" fill="#f7cfa6"/><path d="M50 81A33 33 0 0 0 83 48Q74 72 50 81Z" fill="#e5b083"/>'+LOOK[k][2]+MOOD[m]+(k==='謙'?GL:'')+'</g>';
+/* 其他場景（深夜字食堂）也會用到這些畫法 */
 const face={};for(const k in LOOK)face[k]='<svg viewBox="0 0 64 74" aria-hidden="true"><rect width="64" height="74" rx="10" fill="#e9dcc0"/>'+kid(k,2,6,.6,'calm')+'</svg>';
 
 /* ========== 小劇場：每一刀切下去，明天會怎樣 ========== */
@@ -50,6 +51,8 @@ const SHOW={
  b_when:()=>box('#e8dfa8','#8a9a52','<g>'+mv('0 0;0 -8;0 0',1.1)+'<path d="M150 170V104Q150 66 192 66H214V34Q214 18 236 18H276Q290 20 288 38L262 54V110Q262 150 226 150V170H206V148H172V170Z" fill="#6a9a5a"/><circle cx="254" cy="32" r="4"/><path d="M150 130Q110 134 88 166Q124 168 156 158Z" fill="#6a9a5a"/><path d="M262 88L292 96" stroke="#6a9a5a" stroke-width="9" stroke-linecap="round"/></g>'+bottle(288,74,'#d9472f',.9)+'<text x="28" y="48" font-size="21" font-weight="700" fill="#3a5a1c" '+KAI+'>是我的嗎？</text>'),
  b_got:()=>box('#cfe0ea','#7f95a3',kid('萱',22,44,.86,'ask')+kid('樂',110,44,.86,'shy')+kid('謙',198,44,.86,'ask')+kid('霖',296,44,.86,'wow')),
  b_ok:()=>box('#f6d79a','#c98a5f',kid('謙',70,42,.92,'happy')+'<g>'+mv('0 0;14 -6;0 0',1)+bottle(188,92,'#d9472f',1)+'</g>'+kid('霖',236,42,.92,'happy'))};
+
+E.art={kid,mv,box,face};
 
 /* ========== 場景 ========== */
 const defs=i=>'<defs><linearGradient id="nw'+i+'" x2="0" y2="1"><stop stop-color="#5b4334"/><stop offset="1" stop-color="#8a6243"/></linearGradient><radialGradient id="nl'+i+'"><stop stop-color="#ffdf8a" stop-opacity=".62"/><stop offset=".55" stop-color="#ffcf6a" stop-opacity=".2"/><stop offset="1" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient><linearGradient id="nc'+i+'"><stop stop-color="#120a10" stop-opacity=".6"/><stop offset="1" stop-color="#120a10" stop-opacity="0"/></linearGradient></defs>';
